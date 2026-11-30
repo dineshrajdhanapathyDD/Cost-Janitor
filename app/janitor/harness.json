@@ -1,0 +1,36 @@
+{
+  "name": "janitor",
+  "model": {
+    "provider": "bedrock",
+    "modelId": "us.amazon.nova-2-lite-v1:0",
+    "temperature": 0,
+    "maxTokens": 2048
+  },
+  "executionRoleArn": "arn:aws:iam::111122223333:role/janitor-dev-harness-role",
+  "tools": [
+    {
+      "type": "agentcore_gateway",
+      "name": "gateway",
+      "config": {
+        "agentCoreGateway": {
+          "gatewayArn": "arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn",
+          "outboundAuth": {
+            "awsIam": {}
+          }
+        }
+      }
+    }
+  ],
+  "skills": [],
+  "allowedTools": [
+    "@gateway/janitortools___list_queues",
+    "@gateway/janitortools___plan_deletion",
+    "@gateway/janitortools___delete_queue"
+  ],
+  "memory": {
+    "mode": "disabled"
+  },
+  "maxIterations": 12,
+  "maxTokens": 40000,
+  "timeoutSeconds": 300
+}

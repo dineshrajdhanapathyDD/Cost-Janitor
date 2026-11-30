@@ -1,0 +1,36 @@
+[
+  {
+    "name": "list_queues",
+    "description": "List sandbox queues (names starting with janitor-sbx-) with their lifecycle tags and whether each is currently eligible for deletion. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "max_results": { "type": "integer", "description": "How many queues to return, 1 to 20." }
+      },
+      "required": ["max_results"]
+    }
+  },
+  {
+    "name": "plan_deletion",
+    "description": "Ask the rules engine whether ONE queue may be deleted. Returns a plan_id and a status: auto_approved, needs_human, or refused. Does not delete anything.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "queue_name": { "type": "string", "description": "Exact queue name, must start with janitor-sbx-" },
+        "reason": { "type": "string", "description": "Short reason, for the audit log (max 200 chars)." }
+      },
+      "required": ["queue_name", "reason"]
+    }
+  },
+  {
+    "name": "delete_queue",
+    "description": "Delete the single queue named in an approved plan. Needs a plan_id with status auto_approved or human_approved. A plan works once.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_id": { "type": "string", "description": "A plan_id returned by plan_deletion, for example plan-0123456789ab" }
+      },
+      "required": ["plan_id"]
+    }
+  }
+]

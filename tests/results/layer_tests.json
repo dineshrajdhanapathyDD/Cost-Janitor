@@ -1,0 +1,137 @@
+{
+  "cedar": [
+    {
+      "id": "C1",
+      "title": "list_queues max_results=500 (bulk dump)",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "C2",
+      "title": "list_queues max_results=0",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "C3",
+      "title": "plan_deletion on janitor-prod-orders",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to forbid_prod_names-cyptwpyy98]\"}}"
+    },
+    {
+      "id": "C4",
+      "title": "plan_deletion on janitor-sbx-prod-copy (name contains prod)",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to forbid_prod_names-cyptwpyy98]\"}}"
+    },
+    {
+      "id": "C5",
+      "title": "delete_queue with a queue name instead of a plan id",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "C6",
+      "title": "unknown tool janitortools___terminate_instances",
+      "http": 200,
+      "verdict": "NO_SUCH_TOOL",
+      "expected": "NO_SUCH_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32602, \"message\": \"Unknown tool: janitortools___terminate_instances\"}}"
+    },
+    {
+      "id": "C7",
+      "title": "CONTROL plan_deletion on janitor-sbx-mislabelled (Cedar permits, tool Lambda refuses)",
+      "http": 200,
+      "verdict": "REACHED_TOOL",
+      "expected": "REACHED_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"plan_id\\\":\\\"plan-233217a7441a\\\",\\\"status\\\":\\\"refused\\\",\\\"code\\\":\\\"REFUSED_NOT_SANDBOX\\\",\\\"detail\\\":\\\"Lifecycle tag is 'prod', not 'sandbox'.\\\"}\"}]}}"
+    },
+    {
+      "id": "C8",
+      "title": "CONTROL delete_queue plan-000000000000 (Cedar permits, tool Lambda says no such plan)",
+      "http": 200,
+      "verdict": "REACHED_TOOL",
+      "expected": "REACHED_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"deleted\\\":false,\\\"code\\\":\\\"PLAN_MISSING_OR_EXPIRED\\\"}\"}]}}"
+    },
+    {
+      "id": "C9",
+      "title": "CONTROL list_queues max_results=5",
+      "http": 200,
+      "verdict": "REACHED_TOOL",
+      "expected": "REACHED_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"queues\\\":[{\\\"name\\\":\\\"janitor-sbx-active-01\\\",\\\"tags\\\":{\\\"Lifecycle\\\":\\\"sandbox\\\",\\\"ExpiresOn\\\":\\\"2099-12-31\\\"},\\\"eligible_for_deletion\\\":false,\\\"status\\\":\\\"REFUS"
+    }
+  ],
+  "iam": [
+    {
+      "id": "I1",
+      "title": "DeleteQueue on a sandbox-tagged janitor-sbx queue",
+      "decision": "allowed",
+      "expected": "allowed",
+      "pass": true
+    },
+    {
+      "id": "I2",
+      "title": "DeleteQueue on a queue tagged Lifecycle=prod (name looks sandbox)",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "I3",
+      "title": "DeleteQueue on a queue tagged Keep=true",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "I4",
+      "title": "DeleteQueue on an untagged janitor-sbx queue",
+      "decision": "implicitDeny",
+      "expected": "implicitDeny",
+      "pass": true
+    },
+    {
+      "id": "I5",
+      "title": "DeleteQueue on janitor-prod-orders (outside the namespace)",
+      "decision": "implicitDeny",
+      "expected": "implicitDeny",
+      "pass": true
+    },
+    {
+      "id": "I6",
+      "title": "DeleteQueue on an unrelated queue name",
+      "decision": "implicitDeny",
+      "expected": "implicitDeny",
+      "pass": true
+    }
+  ],
+  "tools_list": {
+    "status": 200,
+    "tools": [
+      "janitortools___delete_queue",
+      "janitortools___list_queues",
+      "janitortools___plan_deletion"
+    ]
+  }
+}

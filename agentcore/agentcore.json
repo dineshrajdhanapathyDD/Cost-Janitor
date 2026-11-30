@@ -1,0 +1,90 @@
+{
+  "$schema": "https://schema.agentcore.aws.dev/v1/agentcore.json",
+  "name": "costjanitor",
+  "version": 1,
+  "managedBy": "CDK",
+  "tags": {
+    "agentcore:created-by": "agentcore-cli",
+    "agentcore:project-name": "costjanitor"
+  },
+  "runtimes": [],
+  "memories": [],
+  "knowledgeBases": [],
+  "credentials": [],
+  "evaluators": [],
+  "onlineEvalConfigs": [],
+  "agentCoreGateways": [
+    {
+      "name": "janitorgw",
+      "protocolType": "MCP",
+      "description": "Gateway for janitorgw",
+      "targets": [
+        {
+          "name": "janitortools",
+          "targetType": "lambdaFunctionArn",
+          "lambdaFunctionArn": {
+            "lambdaArn": "arn:aws:lambda:us-east-1:111122223333:function:janitor-dev-tools",
+            "toolSchemaFile": "agentcore/tools/janitor-tools.json"
+          }
+        }
+      ],
+      "authorizerType": "AWS_IAM",
+      "enableSemanticSearch": false,
+      "exceptionLevel": "NONE",
+      "policyEngineConfiguration": {
+        "policyEngineName": "janitor_policies",
+        "mode": "ENFORCE"
+      }
+    }
+  ],
+  "policyEngines": [
+    {
+      "name": "janitor_policies",
+      "policies": [
+        {
+          "name": "permit_list",
+          "statement": "// Read tool: only bounded listings. max_results is a required integer in the tool schema.\npermit (\n  principal,\n  action == AgentCore::Action::\"janitortools___list_queues\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.max_results >= 1 &&\n  context.input.max_results <= 20\n};",
+          "sourceFile": "agentcore/policies/01-permit-list.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_plan",
+          "statement": "// Planning tool: only names inside the sandbox namespace.\npermit (\n  principal,\n  action == AgentCore::Action::\"janitortools___plan_deletion\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.queue_name like \"janitor-sbx-*\"\n};",
+          "sourceFile": "agentcore/policies/02-permit-plan.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_delete",
+          "statement": "// Delete tool: the argument must look like a plan id. The tool also needs the plan to be\n// approved in DynamoDB. The model cannot pass a queue name here at all.\npermit (\n  principal,\n  action == AgentCore::Action::\"janitortools___delete_queue\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.plan_id like \"plan-*\"\n};",
+          "sourceFile": "agentcore/policies/04-permit-delete.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "forbid_prod_names",
+          "statement": "// Belt and braces: names that look like production are refused even though the permit above\n// would already fail for names outside janitor-sbx-. A forbid always wins over a permit.\nforbid (\n  principal,\n  action == AgentCore::Action::\"janitortools___plan_deletion\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.queue_name like \"*prod*\" ||\n  context.input.queue_name like \"*billing*\" ||\n  context.input.queue_name like \"*..*\" ||\n  context.input.queue_name like \"* *\"\n};",
+          "sourceFile": "agentcore/policies/03-forbid-prod-names.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        }
+      ]
+    }
+  ],
+  "configBundles": [],
+  "abTests": [],
+  "harnesses": [
+    {
+      "name": "janitor",
+      "path": "app/janitor"
+    }
+  ],
+  "datasets": [],
+  "capacityProviders": [],
+  "payments": []
+}
