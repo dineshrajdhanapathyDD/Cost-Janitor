@@ -61,6 +61,11 @@ export class DemoStack extends Stack {
       resources: [`arn:aws:bedrock-agentcore:${region}:${acct}:gateway/${GATEWAY_ID}`],
     }));
     demoRole.addToPolicy(new iam.PolicyStatement({
+      sid: 'ReadAuditEventsOnly',
+      actions: ['dynamodb:Query'],
+      resources: [`arn:aws:dynamodb:${region}:${acct}:table/janitor-dev-plans/index/by-day-state`],
+    }));
+    demoRole.addToPolicy(new iam.PolicyStatement({
       sid: 'NoDirectCommandsOnTheHarness',
       effect: iam.Effect.DENY,
       actions: ['bedrock-agentcore:InvokeAgentRuntimeCommand', 'bedrock-agentcore:InvokeAgentRuntimeCommandShell'],
@@ -81,6 +86,7 @@ export class DemoStack extends Stack {
         HARNESS_ARN: `arn:aws:bedrock-agentcore:${region}:${acct}:harness/${HARNESS_ID_PREFIX}ZeTVQYmafX`,
         GATEWAY_URL: `https://${GATEWAY_ID}.gateway.bedrock-agentcore.${region}.amazonaws.com/mcp`,
         LIMITS_TABLE: limits.tableName,
+        PLANS_TABLE: 'janitor-dev-plans',
         PER_IP_DAILY: '25',
         GLOBAL_DAILY: '250',
         REPO_URL: props.repoUrl ?? '',

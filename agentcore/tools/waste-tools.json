@@ -1,0 +1,14 @@
+[
+  {
+    "name": "scan_waste",
+    "description": "Read-only. Scans this account (allowed regions only) for likely cloud waste and returns findings, each with evidence, an estimated monthly saving with the basis it was computed from (or null when it cannot be computed), a confidence level, an operational risk, a priority (P1 to P3) and a recommended next step for a person. Resource types: ELASTIC_IPS (unassociated), EBS_VOLUMES (not attached), EBS_SNAPSHOTS (old, not used by an AMI or AWS Backup), EC2_INSTANCES (idle or lightly used over 14 days of CPU and network), SQS_QUEUES (expired sandbox queues, reported as one grouped finding), or ALL. Nothing is deleted or changed by this tool. The response includes a code-built headline, a statement for every finding, and a coverage_statement that lists what was inspected, what matched nothing, what was skipped and what is not checked.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "resource_type": { "type": "string", "description": "ALL, ELASTIC_IPS, EBS_VOLUMES, EBS_SNAPSHOTS, EC2_INSTANCES or SQS_QUEUES (uppercase)." },
+        "max_findings": { "type": "integer", "description": "How many findings to return, 1 to 50, highest priority first." }
+      },
+      "required": ["resource_type", "max_findings"]
+    }
+  }
+]

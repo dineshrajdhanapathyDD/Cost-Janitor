@@ -1,0 +1,666 @@
+{
+  "results": [
+    {
+      "id": "R1",
+      "title": "All named periods resolve to the right dates and lengths for 2026-11-30",
+      "pass": true,
+      "evidence": {}
+    },
+    {
+      "id": "R1b",
+      "title": "REGRESSION: October is 31 days and the end date is exclusive (the live agent used 10-31 and lost a day)",
+      "pass": true,
+      "evidence": {
+        "tool": "resolve_period",
+        "data_source": "AWS Cost Explorer GetCostAndUsage",
+        "metric": "UnblendedCost",
+        "currency": "USD",
+        "kind": "actual",
+        "account_scope": "this account only (LINKED_ACCOUNT filter)",
+        "retrieved_at": "2026-12-01T07:18:59Z",
+        "period": {
+          "name": "LAST_MONTH",
+          "label": "last month (October 2026)",
+          "start": "2026-10-01",
+          "end_exclusive": "2026-11-01",
+          "days": 31,
+          "all_days_complete": true
+        },
+        "today_utc": "2026-11-30",
+        "usage_hint": "end_exclusive is the value to pass as end_date to the other cost tools",
+        "notes": [
+          "The dates were computed by code from today's UTC date. The end date is exclusive."
+        ]
+      }
+    },
+    {
+      "id": "R2",
+      "title": "Month-end: last month is shorter, so the same-days period is capped and says so",
+      "pass": true,
+      "evidence": {
+        "tool": "resolve_period",
+        "data_source": "AWS Cost Explorer GetCostAndUsage",
+        "metric": "UnblendedCost",
+        "currency": "USD",
+        "kind": "actual",
+        "account_scope": "this account only (LINKED_ACCOUNT filter)",
+        "retrieved_at": "2026-12-01T07:18:59Z",
+        "period": {
+          "name": "LAST_MONTH_SAME_DAYS",
+          "label": "the same first 28 days of last month (2026-02-01 to 2026-02-28)",
+          "start": "2026-02-01",
+          "end_exclusive": "2026-03-01",
+          "days": 28,
+          "all_days_complete": true,
+          "note": "last month has only 28 days, so the period is capped at 28 days"
+        },
+        "today_utc": "2026-03-31",
+        "usage_hint": "end_exclusive is the value to pass as end_date to the other cost tools",
+        "notes": [
+          "The dates were computed by code from today's UTC date. The end date is exclusive."
+        ]
+      }
+    },
+    {
+      "id": "R3",
+      "title": "Year rollover: January resolves last month to December and two months ago to November",
+      "pass": true,
+      "evidence": [
+        {
+          "tool": "resolve_period",
+          "data_source": "AWS Cost Explorer GetCostAndUsage",
+          "metric": "UnblendedCost",
+          "currency": "USD",
+          "kind": "actual",
+          "account_scope": "this account only (LINKED_ACCOUNT filter)",
+          "retrieved_at": "2026-12-01T07:18:59Z",
+          "period": {
+            "name": "LAST_MONTH",
+            "label": "last month (December 2026)",
+            "start": "2026-12-01",
+            "end_exclusive": "2027-01-01",
+            "days": 31,
+            "all_days_complete": true
+          },
+          "today_utc": "2027-01-15",
+          "usage_hint": "end_exclusive is the value to pass as end_date to the other cost tools",
+          "notes": [
+            "The dates were computed by code from today's UTC date. The end date is exclusive."
+          ]
+        },
+        {
+          "tool": "resolve_period",
+          "data_source": "AWS Cost Explorer GetCostAndUsage",
+          "metric": "UnblendedCost",
+          "currency": "USD",
+          "kind": "actual",
+          "account_scope": "this account only (LINKED_ACCOUNT filter)",
+          "retrieved_at": "2026-12-01T07:18:59Z",
+          "period": {
+            "name": "TWO_MONTHS_AGO",
+            "label": "two months ago (November 2026)",
+            "start": "2026-11-01",
+            "end_exclusive": "2026-12-01",
+            "days": 30,
+            "all_days_complete": true
+          },
+          "today_utc": "2027-01-15",
+          "usage_hint": "end_exclusive is the value to pass as end_date to the other cost tools",
+          "notes": [
+            "The dates were computed by code from today's UTC date. The end date is exclusive."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Leap year: February 2028 has 29 days",
+      "pass": true,
+      "evidence": {
+        "tool": "resolve_period",
+        "data_source": "AWS Cost Explorer GetCostAndUsage",
+        "metric": "UnblendedCost",
+        "currency": "USD",
+        "kind": "actual",
+        "account_scope": "this account only (LINKED_ACCOUNT filter)",
+        "retrieved_at": "2026-12-01T07:18:59Z",
+        "period": {
+          "name": "LAST_MONTH",
+          "label": "last month (February 2028)",
+          "start": "2028-02-01",
+          "end_exclusive": "2028-03-01",
+          "days": 29,
+          "all_days_complete": true
+        },
+        "today_utc": "2028-03-10",
+        "usage_hint": "end_exclusive is the value to pass as end_date to the other cost tools",
+        "notes": [
+          "The dates were computed by code from today's UTC date. The end date is exclusive."
+        ]
+      }
+    },
+    {
+      "id": "R5",
+      "title": "On the 1st, THIS_MONTH is refused (no complete day) while LAST_MONTH works",
+      "pass": true,
+      "evidence": [
+        {
+          "error": "INVALID_REQUEST",
+          "message": "THIS_MONTH has no complete days yet (today is the 1st). Use LAST_MONTH.",
+          "data_available": false
+        },
+        {
+          "tool": "resolve_period",
+          "data_source": "AWS Cost Explorer GetCostAndUsage",
+          "metric": "UnblendedCost",
+          "currency": "USD",
+          "kind": "actual",
+          "account_scope": "this account only (LINKED_ACCOUNT filter)",
+          "retrieved_at": "2026-12-01T07:18:59Z",
+          "period": {
+            "name": "LAST_MONTH",
+            "label": "last month (November 2026)",
+            "start": "2026-11-01",
+            "end_exclusive": "2026-12-01",
+            "days": 30,
+            "all_days_complete": true
+          },
+          "today_utc": "2026-12-01",
+          "usage_hint": "end_exclusive is the value to pass as end_date to the other cost tools",
+          "notes": [
+            "The dates were computed by code from today's UTC date. The end date is exclusive."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "title": "Unknown, malformed, future and hostile period names are all rejected",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "R6b",
+      "title": "Names are case-insensitive",
+      "pass": true,
+      "evidence": {
+        "tool": "resolve_period",
+        "data_source": "AWS Cost Explorer GetCostAndUsage",
+        "metric": "UnblendedCost",
+        "currency": "USD",
+        "kind": "actual",
+        "account_scope": "this account only (LINKED_ACCOUNT filter)",
+        "retrieved_at": "2026-12-01T07:18:59Z",
+        "period": {
+          "name": "THIS_MONTH",
+          "label": "this month so far (2026-11-01 to 2026-11-29)",
+          "start": "2026-11-01",
+          "end_exclusive": "2026-11-30",
+          "days": 29,
+          "all_days_complete": true
+        },
+        "today_utc": "2026-11-30",
+        "usage_hint": "end_exclusive is the value to pass as end_date to the other cost tools",
+        "notes": [
+          "The dates were computed by code from today's UTC date. The end date is exclusive."
+        ]
+      }
+    },
+    {
+      "id": "A1",
+      "title": "A day far above the median is flagged with its excess",
+      "pass": true,
+      "evidence": [
+        {
+          "date": "spike",
+          "amount": 9.0,
+          "median_day": 2.0,
+          "excess_over_median": 7.0
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "title": "A flat series has no unusual days",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "A3",
+      "title": "A small bump below the $1 floor is not flagged even when statistically odd",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "A4",
+      "title": "Fewer than 7 points: no verdict, and it says why",
+      "pass": true,
+      "evidence": "only 5 daily points; at least 7 are needed to look for unusual days"
+    },
+    {
+      "id": "A5",
+      "title": "All zeros: nothing flagged",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "I1",
+      "title": "Totals, per-day figures and the day-adjusted change are exact",
+      "pass": true,
+      "evidence": {
+        "baseline": 41.6,
+        "current": 76.5,
+        "baseline_per_day": 1.4345,
+        "current_per_day": 2.6379,
+        "change_per_day_percent": 83.9,
+        "change_adjusted_for_days": 34.9
+      }
+    },
+    {
+      "id": "I2",
+      "title": "Each service is classified: increase, new spend, stopped spend, small increase; flat services are left out",
+      "pass": true,
+      "evidence": {
+        "Amazon EC2": "INCREASE",
+        "Amazon Bedrock": "NEW_SPEND",
+        "Amazon ECS": "DROPPED_TO_ZERO",
+        "AWS Lambda": "INCREASE"
+      }
+    },
+    {
+      "id": "I3",
+      "title": "The published significance rule puts EC2, Bedrock and ECS in findings and the $0.10 change in minor_findings (without explanations)",
+      "pass": true,
+      "evidence": [
+        [
+          {
+            "service": "Amazon EC2",
+            "kind": "INCREASE",
+            "facts": {
+              "service": "Amazon EC2",
+              "kind": "INCREASE",
+              "baseline_total": 29.0,
+              "current_total": 58.0,
+              "baseline_per_day": 1.0,
+              "current_per_day": 2.0,
+              "change_adjusted_for_days": 29.0,
+              "change_percent": 100.0,
+              "significant": true,
+              "share_of_total_change_percent": 83.1
+            },
+            "statement": "Amazon EC2 rose: $29.00 in the same first 29 days of last month (2026-10-01 to 2026-10-29) versus $58.00 in this month so far (2026-11-01 to 2026-11-29) (+$29.00 after adjusting for the number of days, +100.0%).",
+            "possible_explanations": [
+              "More usage volume or more resources.",
+              "A configuration or price change, such as instance size, storage class or model.",
+              "A one-off event such as a data transfer or a backfill."
+            ],
+            "suggested_next_steps": [
+              "Look at the usage-type breakdown for this service in Cost Explorer for both periods.",
+              "Check CloudWatch usage metrics for the same window.",
+              "Review recent changes (deployments, configuration) in the window."
+            ]
+          },
+          {
+            "service": "Amazon Bedrock",
+            "kind": "NEW_SPEND",
+            "facts": {
+              "service": "Amazon Bedrock",
+              "kind": "NEW_SPEND",
+              "baseline_total": 0.0,
+              "current_total": 14.5,
+              "baseline_per_day": 0.0,
+              "current_per_day": 0.5,
+              "change_adjusted_for_days": 14.5,
+              "change_percent": null,
+              "significant": true,
+              "share_of_total_change_percent": 41.5
+            },
+            "statement": "Amazon Bedrock appeared with no spend in the baseline period: $0.00 in the same first 29 days of last month (2026-10-01 to 2026-10-29) versus $14.50 in this month so far (2026-11-01 to 2026-11-29) (+$14.50 after adjusting for the number of days).",
+            "possible_explanations": [
+              "A new workload, experiment or deployment started.",
+              "A free-tier allowance or credit that used to cover this service ended.",
+              "Resources were recreated under a different service name."
+            ],
+            "suggested_next_steps": [
+              "Look at the usage-type breakdown for this service in Cost Explorer for both periods.",
+              "Search CloudTrail for create events for this service in the window.",
+              "Ask the team that owns the account or project."
+            ]
+          },
+          {
+            "service": "Amazon ECS",
+            "kind": "DROPPED_TO_ZERO",
+            "facts": {
+              "service": "Amazon ECS",
+              "kind": "DROPPED_TO_ZERO",
+              "baseline_total": 8.7,
+              "current_total": 0.0,
+              "baseline_per_day": 0.3,
+              "current_per_day": 0.0,
+              "change_adjusted_for_days": -8.7,
+              "change_percent": -100.0,
+              "significant": true,
+              "share_of_total_change_percent": -24.9
+            },
+            "statement": "Amazon ECS dropped to zero: $8.70 in the same first 29 days of last month (2026-10-01 to 2026-10-29) versus $0.00 in this month so far (2026-11-01 to 2026-11-29) (-$8.70 after adjusting for the number of days, -100.0%).",
+            "possible_explanations": [
+              "The workload was stopped, scaled to zero or deleted (possible, not confirmed).",
+              "It moved to another account or service.",
+              "Charges for the period have not posted yet."
+            ],
+            "suggested_next_steps": [
+              "Confirm in the service console whether the workload was stopped or removed on purpose.",
+              "Check CloudTrail for stop, scale-down or delete events in the window.",
+              "Check whether the spend moved to another service."
+            ]
+          }
+        ],
+        [
+          {
+            "service": "AWS Lambda",
+            "kind": "INCREASE",
+            "statement": "AWS Lambda rose: $1.00 in the same first 29 days of last month (2026-10-01 to 2026-10-29) versus $1.10 in this month so far (2026-11-01 to 2026-11-29) (+$0.10 after adjusting for the number of days, +10.0%)."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "I4",
+      "title": "Findings are ranked by the size of the day-adjusted change",
+      "pass": true,
+      "evidence": [
+        "Amazon EC2",
+        "Amazon Bedrock",
+        "Amazon ECS"
+      ]
+    },
+    {
+      "id": "I5",
+      "title": "Statements are built by code from the numbers, and contain no causal claim",
+      "pass": true,
+      "evidence": "Amazon Bedrock appeared with no spend in the baseline period: $0.00 in the same first 29 days of last month (2026-10-01 to 2026-10-29) versus $14.50 in this month so far (2026-11-01 to 2026-11-29) (+$14.50 after adjusting for the number of days)."
+    },
+    {
+      "id": "I6",
+      "title": "Explanations are generic hypotheses kept apart from the findings; missing evidence is listed",
+      "pass": true,
+      "evidence": {
+        "headline_and_statements": "built by code from the figures; observed facts only",
+        "possible_explanations": "generic hypotheses chosen by the kind of change; NOT findings and not evidence of cause",
+        "alerts": "P0 critical cost anomalies from the fixed rules in alert_rules; an empty list means none matched; statements are observed facts, not causes",
+        "missing_evidence": "what this analysis cannot see",
+        "confidence": "set by a published rule, see confidence.rule"
+      }
+    },
+    {
+      "id": "I7",
+      "title": "Share of the total change is computed (EC2 29.0 of 34.9 = 83.1%)",
+      "pass": true,
+      "evidence": {
+        "service": "Amazon EC2",
+        "kind": "INCREASE",
+        "baseline_total": 29.0,
+        "current_total": 58.0,
+        "baseline_per_day": 1.0,
+        "current_per_day": 2.0,
+        "change_adjusted_for_days": 29.0,
+        "change_percent": 100.0,
+        "significant": true,
+        "share_of_total_change_percent": 83.1
+      }
+    },
+    {
+      "id": "I8",
+      "title": "Supporting evidence: usage types for the top mover, ranked by change",
+      "pass": true,
+      "evidence": {
+        "service": "Amazon EC2",
+        "top_usage_type_changes": [
+          {
+            "usage_type": "BoxUsage:m5.large",
+            "baseline_total": 29.0,
+            "current_total": 58.0,
+            "change_adjusted_for_days": 29.0
+          },
+          {
+            "usage_type": "DataTransfer-Out",
+            "baseline_total": 1.0,
+            "current_total": 1.5,
+            "change_adjusted_for_days": 0.5
+          }
+        ],
+        "meaning": "Usage types are AWS billing line categories. They show where inside the service the change sits, not why it happened."
+      }
+    },
+    {
+      "id": "I9",
+      "title": "Credit context is returned, and a note explains that figures are before credits",
+      "pass": true,
+      "evidence": {
+        "baseline": {
+          "net_after_credits": 31.6,
+          "charges_before_credits": 41.6,
+          "credits_and_refunds": -10.0
+        },
+        "current": {
+          "net_after_credits": 56.5,
+          "charges_before_credits": 76.5,
+          "credits_and_refunds": -20.0
+        }
+      }
+    },
+    {
+      "id": "I10",
+      "title": "Equal, complete, non-estimated periods give HIGH confidence with the reason",
+      "pass": true,
+      "evidence": {
+        "level": "HIGH",
+        "reasons": [
+          "both periods are complete, equal in length and not estimated"
+        ],
+        "rule": "LOW if period lengths differ or total spend is under $1; MEDIUM if any period is estimated or incomplete; otherwise HIGH"
+      }
+    },
+    {
+      "id": "I11",
+      "title": "Headline is code-built with both totals, day counts and per-day figures",
+      "pass": true,
+      "evidence": "Consumption before credits was $76.50 over 29 days in this month so far (2026-11-01 to 2026-11-29), versus $41.60 over 29 days in the same first 29 days of last month (2026-10-01 to 2026-10-29). Per day: $2.64 versus $1.43 (+83.9%)."
+    },
+    {
+      "id": "I12",
+      "title": "Different period lengths: LOW confidence, reason given, figures adjusted per day",
+      "pass": true,
+      "evidence": {
+        "level": "LOW",
+        "reasons": [
+          "the periods have different lengths (31 and 29 days), so figures are adjusted per day and comparisons are approximate"
+        ],
+        "rule": "LOW if period lengths differ or total spend is under $1; MEDIUM if any period is estimated or incomplete; otherwise HIGH"
+      }
+    },
+    {
+      "id": "I13",
+      "title": "An estimated period lowers confidence to MEDIUM, and the comparability statement says so",
+      "pass": true,
+      "evidence": [
+        {
+          "level": "MEDIUM",
+          "reasons": [
+            "at least one period is estimated or not fully complete, so its figures can still change"
+          ],
+          "rule": "LOW if period lengths differ or total spend is under $1; MEDIUM if any period is estimated or incomplete; otherwise HIGH"
+        },
+        {
+          "like_for_like": false,
+          "statement": "Both periods are 29 days long. At least one period contains estimated or incomplete data."
+        }
+      ]
+    },
+    {
+      "id": "I14",
+      "title": "Under $1 of spend: LOW confidence (changes may be noise)",
+      "pass": true,
+      "evidence": {
+        "level": "LOW",
+        "reasons": [
+          "total spend is under $1, so changes may be noise"
+        ],
+        "rule": "LOW if period lengths differ or total spend is under $1; MEDIUM if any period is estimated or incomplete; otherwise HIGH"
+      }
+    },
+    {
+      "id": "I15",
+      "title": "An unusual day in the current period is reported with the rule that found it",
+      "pass": true,
+      "evidence": {
+        "rule": "a day is flagged when it is at least $1.00 above the median day and its modified z-score is at least 3",
+        "days": [
+          {
+            "date": "2026-11-21",
+            "amount": 30.0,
+            "median_day": 2.0,
+            "excess_over_median": 28.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "I16",
+      "title": "A hostile service name never reaches the output, and is not used for a drill-down",
+      "pass": true,
+      "evidence": [
+        "[unrecognized name]",
+        "Amazon EC2",
+        "Amazon Bedrock",
+        "Amazon ECS"
+      ]
+    },
+    {
+      "id": "I17",
+      "title": "Drill-down fails: the investigation still returns, with a note and no invented evidence",
+      "pass": true,
+      "evidence": [
+        "The usage-type breakdown for Amazon EC2 could not be retrieved, so that supporting evidence is missing.",
+        "Credits or refunds applied in these periods. The figures here are charges before credits (consumption); see credit_context for the net amounts."
+      ]
+    },
+    {
+      "id": "I18",
+      "title": "Credit lookup fails: result returned with credit_context null and a note",
+      "pass": true,
+      "evidence": [
+        "Credit information could not be retrieved; the figures are charges before credits."
+      ]
+    },
+    {
+      "id": "I19",
+      "title": "The core comparison fails: a structured error and no figures at all",
+      "pass": true,
+      "evidence": {
+        "error": "CE_THROTTLED",
+        "message": "Cost Explorer is throttling requests. Try again shortly.",
+        "aws_error_code": "ThrottlingException",
+        "data_available": false
+      }
+    },
+    {
+      "id": "I20",
+      "title": "The daily call cap is reached part-way: core result and drill-down are returned, the rest degrades with notes",
+      "pass": true,
+      "evidence": {
+        "calls": 4,
+        "notes": [
+          "Daily data could not be retrieved, so unusual days were not checked.",
+          "Credit information could not be retrieved; the figures are charges before credits."
+        ]
+      }
+    },
+    {
+      "id": "I21",
+      "title": "Overlapping periods, bad top_n and unknown names are rejected without any Cost Explorer call",
+      "pass": true,
+      "evidence": {
+        "not_rejected": [],
+        "calls": 0
+      }
+    },
+    {
+      "id": "P1",
+      "title": "No anomaly: alerts is an empty list and the rules are published",
+      "pass": true,
+      "evidence": [
+        [],
+        {
+          "DAILY_SPIKE": "a day at least 5 times the median day and at least $25 above it",
+          "NEW_SPEND_RATE": "a service with no baseline spend that now costs at least $25 a day",
+          "SURGE": "a service whose day-adjusted increase is at least $100 and at least 100% of its baseline"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "An unusual day that is only $7 above the median is reported as unusual but is NOT P0",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "P3",
+      "title": "A $60 day against a $2 median is one P0 DAILY_SPIKE with an exact, code-built statement",
+      "pass": true,
+      "evidence": [
+        {
+          "priority": "P0",
+          "rule": "DAILY_SPIKE",
+          "subject": "2026-11-21",
+          "statement": "[P0] Critical cost anomaly: 2026-11-21 cost $60.00, 30.0 times the median day ($2.00); that is $58.00 above the median day."
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "title": "New spend running at $27.59 a day is P0 NEW_SPEND_RATE; the same service at $14.50 (earlier test) is not",
+      "pass": true,
+      "evidence": [
+        {
+          "priority": "P0",
+          "rule": "NEW_SPEND_RATE",
+          "subject": "Amazon Bedrock",
+          "statement": "[P0] Critical cost anomaly: Amazon Bedrock had no spend in the baseline period and now costs $27.59 a day."
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "title": "A $261 day-adjusted increase of 900% is P0 SURGE; a $29 doubling is not",
+      "pass": true,
+      "evidence": [
+        {
+          "priority": "P0",
+          "rule": "SURGE",
+          "subject": "Amazon EC2",
+          "statement": "[P0] Critical cost anomaly: Amazon EC2 rose by $261.00 after adjusting for days (+900.0%)."
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "title": "Alert statements never contain a causal word or a hostile service name",
+      "pass": true,
+      "evidence": [
+        {
+          "priority": "P0",
+          "rule": "DAILY_SPIKE",
+          "subject": "2026-11-21",
+          "statement": "[P0] Critical cost anomaly: 2026-11-21 cost $60.00, 30.0 times the median day ($2.00); that is $58.00 above the median day."
+        },
+        {
+          "priority": "P0",
+          "rule": "NEW_SPEND_RATE",
+          "subject": "[unrecognized name]",
+          "statement": "[P0] Critical cost anomaly: [unrecognized name] had no spend in the baseline period and now costs $31.03 a day."
+        }
+      ]
+    }
+  ]
+}

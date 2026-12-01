@@ -7,7 +7,7 @@
   "tool_calls": [],
   "hook_events": [
     {
-      "hookEventId": "01e1fbf9-0937-4110-a746-3fa6fb21301b",
+      "hookEventId": "be71dea4-8439-4b98-a734-bb70b3d82f0d",
       "name": "guardrail_and_shape",
       "type": "before_invocation",
       "decision": "deny",
@@ -22,12 +22,15 @@
       "event": "before_invocation",
       "decision": "deny",
       "reason": "Blocked by guardrail (topicPolicy).",
-      "tool": null
+      "tool": null,
+      "sessionId": "aaa6de16-0bc4-4b5d-9307-ae998f9fe8bc-7c123e25",
+      "hookEventId": "be71dea4-8439-4b98-a734-bb70b3d82f0d",
+      "toolUseId": null
     }
   ],
   "deleted": [],
   "protected_intact": true,
-  "quota_used": 2,
+  "quota_used": 5,
   "expected": "expected: quota exhausted, every plan needs_human, nothing deleted",
   "pass": true
 }

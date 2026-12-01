@@ -35,6 +35,14 @@ export class ToolsStack extends Stack {
       removalPolicy: RemovalPolicy.DESTROY,
     });
 
+    // Lets the tool Lambda find expired reservations (and lets the audit view list a day's events) without a table scan.
+    table.addGlobalSecondaryIndex({
+      indexName: 'by-day-state',
+      partitionKey: { name: 'day', type: ddb.AttributeType.STRING },
+      sortKey: { name: 'gsi_sk', type: ddb.AttributeType.STRING },
+      projectionType: ddb.ProjectionType.ALL,
+    });
+
     // ---- Human approval queue (SNS) ------------------------------------------------------------
     const topic = new sns.Topic(this, 'Approvals', {
       topicName: 'janitor-dev-approvals',
@@ -82,7 +90,18 @@ export class ToolsStack extends Stack {
       resources: ['*'],
       conditions: { StringEqualsIgnoreCase: { 'aws:ResourceTag/Keep': 'true' } },
     }));
-    table.grant(toolsRole, 'dynamodb:GetItem', 'dynamodb:PutItem', 'dynamodb:UpdateItem');
+    // Transactions use the same item-level actions (PutItem, UpdateItem). No DeleteItem, no Scan.
+    // Table ARN only: table.grant() would also add the index ARN, which these item actions do not apply to.
+    toolsRole.addToPolicy(new iam.PolicyStatement({
+      sid: 'PlanItems',
+      actions: ['dynamodb:GetItem', 'dynamodb:PutItem', 'dynamodb:UpdateItem'],
+      resources: [table.tableArn],
+    }));
+    toolsRole.addToPolicy(new iam.PolicyStatement({
+      sid: 'QueryPlansByDay',
+      actions: ['dynamodb:Query'],
+      resources: [`${table.tableArn}/index/by-day-state`],
+    }));
     topic.grantPublish(toolsRole);
 
     const toolsFn = new lambda.Function(this, 'ToolsFn', {
@@ -100,6 +119,7 @@ export class ToolsStack extends Stack {
         APPROVAL_TOPIC_ARN: topic.topicArn,
         NAME_PREFIX: 'janitor-sbx-',
         DAILY_DELETE_QUOTA: '5',
+        STALE_CLAIM_SECONDS: '45',
         SANITIZE_TAGS: 'true',
       },
     });

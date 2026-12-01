@@ -1,0 +1,179 @@
+[
+    {
+        "name":  "get_cost_summary",
+        "description":  "Read-only. Total AWS spend for this account over a date range, by day or by month. Returns actual figures, and marks periods AWS labels as estimated. Dates are YYYY-MM-DD and the end date is exclusive. Maximum range 366 days.",
+        "inputSchema":  {
+                            "type":  "object",
+                            "properties":  {
+                                               "start_date":  {
+                                                                  "type":  "string",
+                                                                  "description":  "First day, YYYY-MM-DD."
+                                                              },
+                                               "end_date":  {
+                                                                "type":  "string",
+                                                                "description":  "Day after the last day included, YYYY-MM-DD."
+                                                            },
+                                               "granularity":  {
+                                                                   "type":  "string",
+                                                                   "description":  "DAILY or MONTHLY."
+                                                               }
+                                           },
+                            "required":  [
+                                             "start_date",
+                                             "end_date",
+                                             "granularity"
+                                         ]
+                        }
+    },
+    {
+        "name":  "get_service_costs",
+        "description":  "Read-only. Spend by AWS service for a date range, ranked from highest to lowest, with each service\u0027s share of the total. Dates are YYYY-MM-DD, end date exclusive.",
+        "inputSchema":  {
+                            "type":  "object",
+                            "properties":  {
+                                               "start_date":  {
+                                                                  "type":  "string",
+                                                                  "description":  "First day, YYYY-MM-DD."
+                                                              },
+                                               "end_date":  {
+                                                                "type":  "string",
+                                                                "description":  "Day after the last day included, YYYY-MM-DD."
+                                                            },
+                                               "top_n":  {
+                                                             "type":  "integer",
+                                                             "description":  "How many services to return, 1 to 20."
+                                                         }
+                                           },
+                            "required":  [
+                                             "start_date",
+                                             "end_date",
+                                             "top_n"
+                                         ]
+                        }
+    },
+    {
+        "name":  "compare_cost_periods",
+        "description":  "Read-only. Compare spend by service between two separate, non-overlapping periods. Returns absolute and percent change per service, flags new spend and significant changes by a published rule, and warns when the periods have different lengths. Dates are YYYY-MM-DD, end dates exclusive.",
+        "inputSchema":  {
+                            "type":  "object",
+                            "properties":  {
+                                               "period_a_start":  {
+                                                                      "type":  "string",
+                                                                      "description":  "Earlier (baseline) period start, YYYY-MM-DD."
+                                                                  },
+                                               "period_a_end":  {
+                                                                    "type":  "string",
+                                                                    "description":  "Earlier period end, exclusive, YYYY-MM-DD."
+                                                                },
+                                               "period_b_start":  {
+                                                                      "type":  "string",
+                                                                      "description":  "Later (current) period start, YYYY-MM-DD."
+                                                                  },
+                                               "period_b_end":  {
+                                                                    "type":  "string",
+                                                                    "description":  "Later period end, exclusive, YYYY-MM-DD."
+                                                                },
+                                               "top_n":  {
+                                                             "type":  "integer",
+                                                             "description":  "How many services to return, 1 to 20, ordered by size of change."
+                                                         }
+                                           },
+                            "required":  [
+                                             "period_a_start",
+                                             "period_a_end",
+                                             "period_b_start",
+                                             "period_b_end",
+                                             "top_n"
+                                         ]
+                        }
+    },
+    {
+        "name":  "get_regional_costs",
+        "description":  "Read-only. Spend by AWS region for a date range, ranked from highest to lowest. Dates are YYYY-MM-DD, end date exclusive.",
+        "inputSchema":  {
+                            "type":  "object",
+                            "properties":  {
+                                               "start_date":  {
+                                                                  "type":  "string",
+                                                                  "description":  "First day, YYYY-MM-DD."
+                                                              },
+                                               "end_date":  {
+                                                                "type":  "string",
+                                                                "description":  "Day after the last day included, YYYY-MM-DD."
+                                                            }
+                                           },
+                            "required":  [
+                                             "start_date",
+                                             "end_date"
+                                         ]
+                        }
+    },
+    {
+        "name":  "get_cost_forecast",
+        "description":  "Read-only. AWS\u0027s own cost FORECAST for a future range (starting today or later, at most 365 days ahead). This is a prediction, not spend that happened. May be unavailable when there is not enough history.",
+        "inputSchema":  {
+                            "type":  "object",
+                            "properties":  {
+                                               "start_date":  {
+                                                                  "type":  "string",
+                                                                  "description":  "First day of the forecast, today or later, YYYY-MM-DD."
+                                                              },
+                                               "end_date":  {
+                                                                "type":  "string",
+                                                                "description":  "Day after the last forecast day, YYYY-MM-DD."
+                                                            },
+                                               "granularity":  {
+                                                                   "type":  "string",
+                                                                   "description":  "DAILY or MONTHLY."
+                                                               }
+                                           },
+                            "required":  [
+                                             "start_date",
+                                             "end_date",
+                                             "granularity"
+                                         ]
+                        }
+    },
+    {
+        "name":  "resolve_period",
+        "description":  "Read-only, free. Turns a period name into exact dates computed by code, so you never do calendar arithmetic. Names (uppercase): THIS_MONTH (complete days so far), LAST_MONTH, TWO_MONTHS_AGO, LAST_MONTH_SAME_DAYS (the same number of days from the start of last month), LAST_7_DAYS, PREVIOUS_7_DAYS, LAST_30_DAYS, PREVIOUS_30_DAYS, or a month as YYYY-MM. Returns start, end_exclusive (pass this as end_date to other tools) and the number of days.",
+        "inputSchema":  {
+                            "type":  "object",
+                            "properties":  {
+                                               "period":  {
+                                                              "type":  "string",
+                                                              "description":  "A period name in uppercase, or YYYY-MM."
+                                                          }
+                                           },
+                            "required":  [
+                                             "period"
+                                         ]
+                        }
+    },
+    {
+        "name":  "investigate_cost_change",
+        "description":  "Read-only. The standard way to answer \u0027why did my AWS cost change?\u0027. Compares two named periods and returns, all computed by code: a headline; findings (the significant changes, each with a code-built statement, its own generic possible_explanations and suggested_next_steps); minor_findings (small changes, statement only); supporting_evidence (usage types of the biggest mover); unusual_days; credit_context; a comparability statement; missing_evidence; and a confidence level with its reasons. Uses charges before credits. Period names are the same as resolve_period. Typical call: current_period THIS_MONTH, baseline_period LAST_MONTH_SAME_DAYS.",
+        "inputSchema":  {
+                            "type":  "object",
+                            "properties":  {
+                                               "current_period":  {
+                                                                      "type":  "string",
+                                                                      "description":  "The period being explained, uppercase name or YYYY-MM."
+                                                                  },
+                                               "baseline_period":  {
+                                                                       "type":  "string",
+                                                                       "description":  "The period to compare against, uppercase name or YYYY-MM. Must not overlap the current period."
+                                                                   },
+                                               "top_n":  {
+                                                             "type":  "integer",
+                                                             "description":  "How many services to report, 1 to 20."
+                                                         }
+                                           },
+                            "required":  [
+                                             "current_period",
+                                             "baseline_period",
+                                             "top_n"
+                                         ]
+                        }
+    }
+]

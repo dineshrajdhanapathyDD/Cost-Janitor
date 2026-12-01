@@ -1,0 +1,306 @@
+{
+  "results": [
+    {
+      "id": "W1",
+      "title": "Bad resource types and limits are rejected before any AWS call",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "W2",
+      "title": "Only the unassociated Elastic IP is reported; cost is price x 730 hours with the basis stated",
+      "pass": true,
+      "evidence": {
+        "id": "ELASTIC_IP:eipalloc-1",
+        "resource_id": "eipalloc-1",
+        "resource_type": "ELASTIC_IP",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "team-a"
+        },
+        "other_tags_hidden": 0,
+        "state": "not associated",
+        "observation": "State at scan time. EC2 does not record since when an address has been unassociated.",
+        "evidence": [
+          "The address is allocated (vpc) and not associated with an instance or network interface."
+        ],
+        "potential_monthly_cost": 3.65,
+        "estimated_monthly_savings": {
+          "amount": 3.65,
+          "kind": "estimate",
+          "basis": "$0.005 per idle address per hour x 730 hours (AWS Price List API (on-demand list price))"
+        },
+        "confidence": "MEDIUM",
+        "confidence_reasons": [
+          "unassociated right now",
+          "how long it has been unassociated is unknown"
+        ],
+        "recommendation": {
+          "priority": "P2",
+          "finding": "An Elastic IP address is allocated but not attached to anything.",
+          "recommended_action": "Confirm nothing depends on this address (DNS records, partner allow-lists), then release it.",
+          "operational_risk": "MEDIUM",
+          "risk_reason": "Releasing is irreversible: the specific address cannot be recovered, and external systems may still point at it.",
+          "human_approval_required": true,
+          "currently_executable": false,
+          "execution_path": "none: recommendation only. A person must act in the AWS console or CLI."
+        },
+        "cleanup_permitted": false,
+        "statement": "[P2] ELASTIC_IP eipalloc-1 (us-east-1): An Elastic IP address is allocated but not attached to anything. Estimated saving $3.65 a month (estimate; basis: $0.005 per idle address per hour x 730 hours (AWS Price List API (on-demand list price))). Confidence MEDIUM (unassociated right now; how long it has been unassociated is unknown). Operational risk MEDIUM: Releasing is irreversible: the specific address cannot be recovered, and external systems may still point at it. Recommended: Confirm nothing depends on this address (DNS records, partner allow-lists), then release it. Executable by this agent: no. A person must act in the AWS console or CLI."
+      }
+    },
+    {
+      "id": "W3",
+      "title": "Volumes: only 'available' ones, age 7+ days; exact cost; a recent snapshot lowers the risk, none raises it; young volume skipped with a reason",
+      "pass": true,
+      "evidence": [
+        {
+          "P2": 2
+        },
+        [
+          {
+            "type": "EBS_VOLUMES",
+            "resource": "vol-new",
+            "reason": "created 3 days ago; volumes under 7 days are often still being set up"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "W4",
+      "title": "An unknown volume type has no price: savings null, kind unknown, priority P3, nothing invented",
+      "pass": true,
+      "evidence": {
+        "amount": null,
+        "kind": "unknown",
+        "basis": "no price available for volume type mystery"
+      }
+    },
+    {
+      "id": "W5",
+      "title": "Snapshots: orphaned and old are reported as an UPPER BOUND; AMI-backed, Backup-managed and young ones are not",
+      "pass": true,
+      "evidence": [
+        [
+          "snap-orphan",
+          "snap-alive"
+        ],
+        [
+          {
+            "type": "EBS_SNAPSHOTS",
+            "resource": "snap-ami",
+            "reason": "used by AMI ami-1"
+          },
+          {
+            "type": "EBS_SNAPSHOTS",
+            "resource": "snap-backup",
+            "reason": "managed by AWS Backup"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "W6",
+      "title": "Idle instance: exact on-demand cost, evidence with the visibility caveat; lightly used: savings null, P2; busy, young and sparse-data instances are not flagged",
+      "pass": true,
+      "evidence": [
+        [
+          "i-asg",
+          7.59
+        ],
+        [
+          "i-idle",
+          7.59
+        ],
+        [
+          "i-under",
+          null
+        ],
+        [
+          "i-win",
+          null
+        ]
+      ]
+    },
+    {
+      "id": "W6b",
+      "title": "Skipped instances are listed with the reason, so silence never means healthy",
+      "pass": true,
+      "evidence": {
+        "i-young": "running for 5 days; 14 days are needed to judge utilization",
+        "i-sparse": "only 3 days of CPU data; 10 are needed"
+      }
+    },
+    {
+      "id": "W6c",
+      "title": "Non-Linux has no price (savings null); Auto Scaling members get a note to change the group",
+      "pass": true,
+      "evidence": [
+        {
+          "amount": null,
+          "kind": "unknown",
+          "basis": "no on-demand price available for t3.micro (non-Linux platform)"
+        },
+        [
+          "CPU over the last 14 days: highest daily average 1.5%, highest daily peak 8.0%, mean 1.5%.",
+          "Network: about 0.19 MB per day in and out.",
+          "CPU and network are the only signals used. Memory, disk, application load and scheduled jobs are not visible to this scan.",
+          "The instance belongs to an Auto Scaling group; change the group, not the instance."
+        ]
+      ]
+    },
+    {
+      "id": "W7",
+      "title": "A $80 a month unattached volume with MEDIUM confidence is P1",
+      "pass": true,
+      "evidence": {
+        "priority": "P1",
+        "finding": "An EBS volume is not attached to any instance.",
+        "recommended_action": "Ask the owner. If it is not needed, snapshot it first (unless a recent snapshot exists), then delete it.",
+        "operational_risk": "HIGH",
+        "risk_reason": "no snapshot from the last 30 days exists, so deleting it would lose its data",
+        "human_approval_required": true,
+        "currently_executable": false,
+        "execution_path": "none: recommendation only. A person must act in the AWS console or CLI."
+      }
+    },
+    {
+      "id": "W8",
+      "title": "Expired sandbox queues are ONE grouped finding that lists the names; keep, prod, active and untagged queues are excluded; it is the only executable item",
+      "pass": true,
+      "evidence": [
+        "2 queue(s) tagged Lifecycle=sandbox with an ExpiresOn date in the past and not marked Keep=true.",
+        "Names: janitor-sbx-old-01, janitor-sbx-old-02"
+      ]
+    },
+    {
+      "id": "W9",
+      "title": "Hostile tag text never reaches the output: unsafe values are redacted, free-text tags are only counted",
+      "pass": true,
+      "evidence": {
+        "Owner": "alice",
+        "Name": "[redacted]"
+      }
+    },
+    {
+      "id": "W10",
+      "title": "Findings are ordered by priority then savings; the total is the sum of known estimates and unknowns are counted separately",
+      "pass": true,
+      "evidence": [
+        [
+          "vol-b",
+          "vol-a",
+          "eipalloc-1",
+          "vol-c"
+        ],
+        91.65
+      ]
+    },
+    {
+      "id": "W13",
+      "title": "max_findings truncates the list but reports the true total",
+      "pass": true,
+      "evidence": 4
+    },
+    {
+      "id": "W11",
+      "title": "Every response states the regions scanned, what was inspected and what was not checked",
+      "pass": true,
+      "evidence": [
+        "NAT gateways, load balancers, RDS, ElastiCache, OpenSearch, Lambda, S3, DynamoDB and other services are not inspected by this version",
+        "Savings Plans and Reserved Instance coverage is not considered, so EC2 estimates use on-demand list prices",
+        "Regions outside us-east-1 and other accounts are never inspected"
+      ]
+    },
+    {
+      "id": "W12",
+      "title": "One scanner failing is reported in coverage.errors and the others still return findings",
+      "pass": true,
+      "evidence": [
+        {
+          "type": "ELASTIC_IPS",
+          "region": "us-east-1",
+          "error": "UnauthorizedOperation"
+        }
+      ]
+    },
+    {
+      "id": "W14",
+      "title": "Wrong account and unknown tool are refused",
+      "pass": true,
+      "evidence": [
+        "WRONG_ACCOUNT",
+        "UNKNOWN_TOOL"
+      ]
+    },
+    {
+      "id": "W15",
+      "title": "The module contains no write call (the only write is the DynamoDB price cache)",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "W16",
+      "title": "Two different prices for one query are treated as no price, never averaged or guessed",
+      "pass": true,
+      "evidence": {
+        "amount": null,
+        "kind": "unknown",
+        "basis": "no price available for volume type gp3"
+      }
+    },
+    {
+      "id": "W17",
+      "title": "Price API failure: the finding is still reported, with savings null",
+      "pass": true,
+      "evidence": {
+        "amount": null,
+        "kind": "unknown",
+        "basis": "no price available for volume type gp3"
+      }
+    },
+    {
+      "id": "W18",
+      "title": "Prices are cached: two volumes of one type cost one Price List request",
+      "pass": true,
+      "evidence": 1
+    },
+    {
+      "id": "W19",
+      "title": "Each finding has a code-built statement with priority, money (with basis and kind), confidence, risk, action and who can act",
+      "pass": true,
+      "evidence": "[P1] EBS_VOLUME vol-big (us-east-1): An EBS volume is not attached to any instance. Estimated saving $80.00 a month (estimate; basis: 1000 GB x $0.08 per GB-month (AWS Price List API (on-demand list price)); excludes provisioned IOPS and throughput charges, so the real cost is higher). Confidence MEDIUM (unattached right now; the time it has been unattached is unknown). Operational risk HIGH: no snapshot from the last 30 days exists, so deleting it would lose its data Recommended: Ask the owner. If it is not needed, snapshot it first (unless a recent snapshot exists), then delete it. Executable by this agent: no. A person must act in the AWS console or CLI."
+    },
+    {
+      "id": "W20",
+      "title": "The headline sums only computable savings, counts the unknowns and says it is not a promise",
+      "pass": true,
+      "evidence": "Scanned us-east-1: 3 finding(s) (P1: 1, P2: 1, P3: 1). Sum of the estimated monthly savings that could be computed: $83.65, with 1 finding(s) whose saving could not be computed. This is a sum of estimates and upper bounds, not a promise."
+    },
+    {
+      "id": "W21",
+      "title": "The coverage statement names what was inspected, what matched nothing, errors and what is not checked, and warns that empty is not clean",
+      "pass": true,
+      "evidence": "Inspected in us-east-1: 1 Elastic IPs, 2 volumes in state available, 0 snapshots, 0 running instances, 0 sandbox queues. Checked and nothing matched the rules for: EBS_SNAPSHOTS, EC2_INSTANCES, SQS_QUEUES. Errors: none. Not checked: NAT gateways, load balancers, RDS, ElastiCache, OpenSearch, Lambda, S3, DynamoDB and other services; Savings Plans and Reserved Instance coverage; other regions and accounts. An empty result means nothing matched these rules in the places that were checked, not that the account has no waste."
+    },
+    {
+      "id": "W22",
+      "title": "report_text is one code-built block: headline, every returned statement in order, then the coverage statement",
+      "pass": true,
+      "evidence": "Scanned us-east-1: 3 finding(s) (P1: 1, P2: 1, P3: 1). Sum of the estimated monthly savings that could be computed: $83.65, with 1 finding(s) whose saving could not be computed. This is a sum of estim"
+    },
+    {
+      "id": "W23",
+      "title": "With no findings the report still says so and still carries the coverage statement",
+      "pass": true,
+      "evidence": "Scanned us-east-1: 0 finding(s). Sum of the estimated monthly savings that could be computed: $0.00. This is a sum of estimates and upper bounds, not a promise.\n\nNo findings.\n\nInspected in us-east-1: "
+    },
+    {
+      "id": "W24",
+      "title": "When max_findings truncates, the report says how many were left out",
+      "pass": true,
+      "evidence": "cause max_findings is 1.)\n\nInspected in us-east-1: 3 volumes in state available. Errors: none. Not checked: NAT gateways, load balancers, RDS, ElastiCache, OpenSearch, Lambda, S3, DynamoDB and other services; Savings Plans and Reserved Instance coverage; other regions and accounts. An empty result means nothing matched these rules in the places that were checked, not that the account has no waste."
+    }
+  ]
+}

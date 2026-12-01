@@ -26,6 +26,22 @@
             "lambdaArn": "arn:aws:lambda:us-east-1:111122223333:function:janitor-dev-tools",
             "toolSchemaFile": "agentcore/tools/janitor-tools.json"
           }
+        },
+        {
+          "name": "costtools",
+          "targetType": "lambdaFunctionArn",
+          "lambdaFunctionArn": {
+            "lambdaArn": "arn:aws:lambda:us-east-1:111122223333:function:janitor-dev-cost",
+            "toolSchemaFile": "agentcore/tools/cost-tools.json"
+          }
+        },
+        {
+          "name": "wastetools",
+          "targetType": "lambdaFunctionArn",
+          "lambdaFunctionArn": {
+            "lambdaArn": "arn:aws:lambda:us-east-1:111122223333:function:janitor-dev-waste",
+            "toolSchemaFile": "agentcore/tools/waste-tools.json"
+          }
         }
       ],
       "authorizerType": "AWS_IAM",
@@ -69,6 +85,70 @@
           "name": "forbid_prod_names",
           "statement": "// Belt and braces: names that look like production are refused even though the permit above\n// would already fail for names outside janitor-sbx-. A forbid always wins over a permit.\nforbid (\n  principal,\n  action == AgentCore::Action::\"janitortools___plan_deletion\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.queue_name like \"*prod*\" ||\n  context.input.queue_name like \"*billing*\" ||\n  context.input.queue_name like \"*..*\" ||\n  context.input.queue_name like \"* *\"\n};",
           "sourceFile": "agentcore/policies/03-forbid-prod-names.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_cost_summary",
+          "statement": "// Financial tool (read-only). Dates must look like 20YY-MM-DD; the tool Lambda checks that they are real dates and in range.\npermit (\n  principal,\n  action == AgentCore::Action::\"costtools___get_cost_summary\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.start_date like \"20*-*-*\" &&\n  context.input.end_date like \"20*-*-*\" &&\n  (context.input.granularity == \"DAILY\" || context.input.granularity == \"MONTHLY\")\n};",
+          "sourceFile": "agentcore/policies/05-permit-cost-summary.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_service_costs",
+          "statement": "permit (\n  principal,\n  action == AgentCore::Action::\"costtools___get_service_costs\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.start_date like \"20*-*-*\" &&\n  context.input.end_date like \"20*-*-*\" &&\n  context.input.top_n >= 1 &&\n  context.input.top_n <= 20\n};",
+          "sourceFile": "agentcore/policies/06-permit-service-costs.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_compare_periods",
+          "statement": "permit (\n  principal,\n  action == AgentCore::Action::\"costtools___compare_cost_periods\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.period_a_start like \"20*-*-*\" &&\n  context.input.period_a_end like \"20*-*-*\" &&\n  context.input.period_b_start like \"20*-*-*\" &&\n  context.input.period_b_end like \"20*-*-*\" &&\n  context.input.top_n >= 1 &&\n  context.input.top_n <= 20\n};",
+          "sourceFile": "agentcore/policies/07-permit-compare-periods.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_regional_costs",
+          "statement": "permit (\n  principal,\n  action == AgentCore::Action::\"costtools___get_regional_costs\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.start_date like \"20*-*-*\" &&\n  context.input.end_date like \"20*-*-*\"\n};",
+          "sourceFile": "agentcore/policies/08-permit-regional-costs.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_cost_forecast",
+          "statement": "permit (\n  principal,\n  action == AgentCore::Action::\"costtools___get_cost_forecast\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  context.input.start_date like \"20*-*-*\" &&\n  context.input.end_date like \"20*-*-*\" &&\n  (context.input.granularity == \"DAILY\" || context.input.granularity == \"MONTHLY\")\n};",
+          "sourceFile": "agentcore/policies/09-permit-cost-forecast.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_resolve_period",
+          "statement": "// Free, read-only helper. Only the named periods, or a month written 20YY-MM. The tool Lambda checks that the month is real.\npermit (\n  principal,\n  action == AgentCore::Action::\"costtools___resolve_period\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  [\"THIS_MONTH\", \"LAST_MONTH\", \"TWO_MONTHS_AGO\", \"LAST_MONTH_SAME_DAYS\", \"LAST_7_DAYS\", \"PREVIOUS_7_DAYS\", \"LAST_30_DAYS\", \"PREVIOUS_30_DAYS\"].contains(context.input.period) ||\n  context.input.period like \"20*-*\"\n};",
+          "sourceFile": "agentcore/policies/10-permit-resolve-period.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_investigate_change",
+          "statement": "// The standard investigation. Both periods must be named periods or 20YY-MM months, and the size is bounded.\npermit (\n  principal,\n  action == AgentCore::Action::\"costtools___investigate_cost_change\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  ([\"THIS_MONTH\", \"LAST_MONTH\", \"TWO_MONTHS_AGO\", \"LAST_MONTH_SAME_DAYS\", \"LAST_7_DAYS\", \"PREVIOUS_7_DAYS\", \"LAST_30_DAYS\", \"PREVIOUS_30_DAYS\"].contains(context.input.current_period) || context.input.current_period like \"20*-*\") &&\n  ([\"THIS_MONTH\", \"LAST_MONTH\", \"TWO_MONTHS_AGO\", \"LAST_MONTH_SAME_DAYS\", \"LAST_7_DAYS\", \"PREVIOUS_7_DAYS\", \"LAST_30_DAYS\", \"PREVIOUS_30_DAYS\"].contains(context.input.baseline_period) || context.input.baseline_period like \"20*-*\") &&\n  context.input.top_n >= 1 &&\n  context.input.top_n <= 20\n};",
+          "sourceFile": "agentcore/policies/11-permit-investigate-cost-change.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "permit_scan_waste",
+          "statement": "// Read-only waste scan. A fixed list of resource types and a bounded result size. Nothing else is permitted for this target.\npermit (\n  principal,\n  action == AgentCore::Action::\"wastetools___scan_waste\",\n  resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn\"\n)\nwhen {\n  [\"ALL\", \"ELASTIC_IPS\", \"EBS_VOLUMES\", \"EBS_SNAPSHOTS\", \"EC2_INSTANCES\", \"SQS_QUEUES\"].contains(context.input.resource_type) &&\n  context.input.max_findings >= 1 &&\n  context.input.max_findings <= 50\n};",
+          "sourceFile": "agentcore/policies/12-permit-scan-waste.cedar",
           "validationMode": "FAIL_ON_ANY_FINDINGS",
           "enforcementMode": "ACTIVE",
           "authorizationPhase": "INITIATE"

@@ -1,0 +1,350 @@
+{
+  "results": [
+    {
+      "id": "U1",
+      "title": "16 invalid requests are rejected before any Cost Explorer call",
+      "pass": true,
+      "evidence": {
+        "not_rejected": [],
+        "ce_calls": 0
+      }
+    },
+    {
+      "id": "U2",
+      "title": "Summary: exact total, estimated period flagged, labeled actual with source",
+      "pass": true,
+      "evidence": {
+        "tool": "get_cost_summary",
+        "data_source": "AWS Cost Explorer GetCostAndUsage",
+        "metric": "UnblendedCost",
+        "currency": "USD",
+        "kind": "actual",
+        "account_scope": "this account only (LINKED_ACCOUNT filter)",
+        "retrieved_at": "2026-12-01T07:19:01Z",
+        "granularity": "MONTHLY",
+        "requested_range": {
+          "start": "2026-10-02",
+          "end_exclusive": "2026-11-30"
+        },
+        "basis": "net total (after credits and refunds) with a breakdown by charge type",
+        "total": 14.75,
+        "charges_before_credits": 14.75,
+        "credits_and_refunds": 0,
+        "by_charge_type": {
+          "Usage": 14.75
+        },
+        "includes_estimated": true,
+        "periods": [
+          {
+            "start": "2026-10-02",
+            "end": "2026-11-01",
+            "amount": 10.5,
+            "charges_before_credits": 10.5,
+            "credits_and_refunds": 0,
+            "estimated": false
+          },
+          {
+            "start": "2026-11-01",
+            "end": "2026-11-30",
+            "amount": 4.25,
+            "charges_before_credits": 4.25,
+            "credits_and_refunds": 0,
+            "estimated": true
+          }
+        ],
+        "periods_returned": 2,
+        "notes": [
+          "Some periods are marked estimated by AWS (usually the current, incomplete period). They can still change."
+        ]
+      }
+    },
+    {
+      "id": "U2b",
+      "title": "Credits: net total 0 is shown together with the charges before credits and the credits applied",
+      "pass": true,
+      "evidence": {
+        "tool": "get_cost_summary",
+        "data_source": "AWS Cost Explorer GetCostAndUsage",
+        "metric": "UnblendedCost",
+        "currency": "USD",
+        "kind": "actual",
+        "account_scope": "this account only (LINKED_ACCOUNT filter)",
+        "retrieved_at": "2026-12-01T07:19:01Z",
+        "granularity": "MONTHLY",
+        "requested_range": {
+          "start": "2026-11-01",
+          "end_exclusive": "2026-11-30"
+        },
+        "basis": "net total (after credits and refunds) with a breakdown by charge type",
+        "total": -0.0,
+        "charges_before_credits": 26.88,
+        "credits_and_refunds": -26.88,
+        "by_charge_type": {
+          "Credit": -26.88,
+          "FlatRateSubscription": 19.33,
+          "Tax": 0.0,
+          "Usage": 7.55
+        },
+        "includes_estimated": false,
+        "periods": [
+          {
+            "start": "2026-11-01",
+            "end": "2026-11-30",
+            "amount": -0.0,
+            "charges_before_credits": 26.88,
+            "credits_and_refunds": -26.88,
+            "estimated": false
+          }
+        ],
+        "periods_returned": 1,
+        "notes": [
+          "Credits or refunds reduce the net total. charges_before_credits shows what was actually consumed or billed before they were applied."
+        ]
+      }
+    },
+    {
+      "id": "U3",
+      "title": "Services ranked by spend; hostile names filtered; shares computed from the total",
+      "pass": true,
+      "evidence": [
+        {
+          "service": "[unrecognized name]",
+          "amount": 6.0,
+          "share_of_total_percent": 60.0
+        },
+        {
+          "service": "Amazon Simple Storage Service",
+          "amount": 3.0,
+          "share_of_total_percent": 30.0
+        },
+        {
+          "service": "AWS Lambda",
+          "amount": 1.0,
+          "share_of_total_percent": 10.0
+        }
+      ]
+    },
+    {
+      "id": "U4",
+      "title": "Comparison: absolute and percent change, new spend, significance rule, totals",
+      "pass": true,
+      "evidence": {
+        "tool": "compare_cost_periods",
+        "data_source": "AWS Cost Explorer GetCostAndUsage",
+        "metric": "UnblendedCost",
+        "currency": "USD",
+        "kind": "actual",
+        "account_scope": "this account only (LINKED_ACCOUNT filter)",
+        "retrieved_at": "2026-12-01T07:19:01Z",
+        "basis": "charges before credits and refunds",
+        "period_a": {
+          "start": "2026-10-02",
+          "end_exclusive": "2026-11-01",
+          "days": 30,
+          "total": 12.5,
+          "per_day": 0.416667
+        },
+        "period_b": {
+          "start": "2026-11-01",
+          "end_exclusive": "2026-12-01",
+          "days": 30,
+          "total": 31.1,
+          "per_day": 1.036667
+        },
+        "total_change": 18.6,
+        "total_change_percent": 148.8,
+        "significance_rule": "a service is flagged when its change is at least $1.00 and is either new spend or at least 20%",
+        "includes_estimated": false,
+        "services_compared": 4,
+        "notes": [
+          "Amounts are charges before credits and refunds, so they show consumption. Use get_cost_summary for the credit-adjusted total."
+        ]
+      }
+    },
+    {
+      "id": "U4b",
+      "title": "Periods of different length produce a warning and per-day figures",
+      "pass": true,
+      "evidence": [
+        "The periods have different lengths (30 and 15 days). Compare the per-day figures, not the totals.",
+        "Amounts are charges before credits and refunds, so they show consumption. Use get_cost_summary for the credit-adjusted total."
+      ]
+    },
+    {
+      "id": "U5",
+      "title": "Pagination: both pages combined, token sent on the second call",
+      "pass": true,
+      "evidence": 2
+    },
+    {
+      "id": "U5b",
+      "title": "Page limit: stops after 5 pages and says the data may be incomplete",
+      "pass": true,
+      "evidence": {
+        "calls": 5
+      }
+    },
+    {
+      "id": "U6-ThrottlingException",
+      "title": "ThrottlingException becomes a structured CE_THROTTLED answer with no data",
+      "pass": true,
+      "evidence": {
+        "error": "CE_THROTTLED",
+        "message": "Cost Explorer is throttling requests. Try again shortly.",
+        "aws_error_code": "ThrottlingException",
+        "data_available": false
+      }
+    },
+    {
+      "id": "U6-DataUnavailableException",
+      "title": "DataUnavailableException becomes a structured DATA_UNAVAILABLE answer with no data",
+      "pass": true,
+      "evidence": {
+        "error": "DATA_UNAVAILABLE",
+        "message": "Cost Explorer has no data for that request.",
+        "aws_error_code": "DataUnavailableException",
+        "data_available": false
+      }
+    },
+    {
+      "id": "U6-AccessDeniedException",
+      "title": "AccessDeniedException becomes a structured CE_ACCESS_DENIED answer with no data",
+      "pass": true,
+      "evidence": {
+        "error": "CE_ACCESS_DENIED",
+        "message": "Cost Explorer access was denied or Cost Explorer is not enabled for this account.",
+        "aws_error_code": "AccessDeniedException",
+        "data_available": false
+      }
+    },
+    {
+      "id": "U6-ValidationException",
+      "title": "ValidationException becomes a structured CE_INVALID_REQUEST answer with no data",
+      "pass": true,
+      "evidence": {
+        "error": "CE_INVALID_REQUEST",
+        "message": "Cost Explorer rejected the request as invalid.",
+        "aws_error_code": "ValidationException",
+        "data_available": false
+      }
+    },
+    {
+      "id": "U6-internal",
+      "title": "An unexpected failure returns INTERNAL_ERROR and leaks nothing",
+      "pass": true,
+      "evidence": {
+        "error": "INTERNAL_ERROR",
+        "message": "The cost tool failed unexpectedly. No data was returned.",
+        "data_available": false
+      }
+    },
+    {
+      "id": "U7",
+      "title": "An identical repeat request is served from cache (one Cost Explorer call) and says so",
+      "pass": true,
+      "evidence": 1
+    },
+    {
+      "id": "U8",
+      "title": "The daily cap stops real Cost Explorer calls once reached",
+      "pass": true,
+      "evidence": [
+        null,
+        null,
+        "CE_DAILY_CAP_REACHED"
+      ]
+    },
+    {
+      "id": "U9c",
+      "title": "Forecast uses the forecast API metric name (found by the real-API test) and warns about credits",
+      "pass": true,
+      "evidence": {
+        "TimePeriod": {
+          "Start": "2026-12-01",
+          "End": "2026-12-31"
+        },
+        "Metric": "UNBLENDED_COST",
+        "Granularity": "MONTHLY",
+        "Filter": {
+          "Dimensions": {
+            "Key": "LINKED_ACCOUNT",
+            "Values": [
+              "111122223333"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "U9",
+      "title": "Forecast is labeled as a forecast, separate from actual spend",
+      "pass": true,
+      "evidence": {
+        "tool": "get_cost_forecast",
+        "data_source": "AWS Cost Explorer GetCostForecast",
+        "metric": "UnblendedCost",
+        "currency": "USD",
+        "kind": "forecast",
+        "account_scope": "this account only (LINKED_ACCOUNT filter)",
+        "retrieved_at": "2026-12-01T07:19:01Z",
+        "granularity": "MONTHLY",
+        "requested_range": {
+          "start": "2026-12-01",
+          "end_exclusive": "2026-12-31"
+        },
+        "forecast_total": 42.5,
+        "periods": [
+          {
+            "start": "2026-12-01",
+            "end": "2026-12-31",
+            "mean": 42.5
+          }
+        ],
+        "notes": [
+          "This is a FORECAST produced by AWS, not spending that has happened.",
+          "AWS does not say whether the forecast is before or after credits, so do not subtract it from or compare it directly with a credit-adjusted total."
+        ]
+      }
+    },
+    {
+      "id": "U9b",
+      "title": "No forecast data: reported as unavailable, nothing invented",
+      "pass": true,
+      "evidence": {
+        "error": "DATA_UNAVAILABLE",
+        "message": "Cost Explorer has no data for that request.",
+        "aws_error_code": "DataUnavailableException",
+        "data_available": false
+      }
+    },
+    {
+      "id": "U10",
+      "title": "Every request filters to the configured account",
+      "pass": true,
+      "evidence": {
+        "Dimensions": {
+          "Key": "LINKED_ACCOUNT",
+          "Values": [
+            "111122223333"
+          ]
+        }
+      }
+    },
+    {
+      "id": "U11",
+      "title": "Invoked from another account: refused, no Cost Explorer call",
+      "pass": true,
+      "evidence": {
+        "error": "WRONG_ACCOUNT",
+        "message": "This function is not authorized for this account.",
+        "data_available": false
+      }
+    },
+    {
+      "id": "U12",
+      "title": "Unknown tool is refused; the module contains no mutating AWS call (DynamoDB cache writes excepted)",
+      "pass": true,
+      "evidence": []
+    }
+  ]
+}

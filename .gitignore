@@ -17,3 +17,6 @@ agentcore-deploy-*.json
 agentcore-diff-*.json
 
 infra/lambda/demo/vendor/
+
+captures-private/
+infra/local.settings.json

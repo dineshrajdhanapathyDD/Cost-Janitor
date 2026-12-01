@@ -5,6 +5,14 @@ mistakes cost something: the model proposes, a rules engine decides, and every l
 Only the SQS-specific parts below change. This guide is a plan, not a record of work done: only the queue-cleanup use case
 is built and tested in this repository.
 
+## If your agent reports numbers, not just acts
+
+Cost Janitor's financial half adds three more things worth copying (details in [FINOPS_DESIGN.md](FINOPS_DESIGN.md)): let code do every
+calculation and write the sentence that states a number, so the model relays text it cannot improve; keep facts, possibilities and
+next steps in separate fields; and add a verifier that checks each answer's figures and mandatory caveats against the tool results. The
+tests found that a prompt alone could not keep a small model from dropping a caveat when the user asked for brevity
+([BUILD_LOG](BUILD_LOG.md) 22), so plan for detection, not just instructions.
+
 ## What stays the same
 
 | Piece | Where | Why it carries over |

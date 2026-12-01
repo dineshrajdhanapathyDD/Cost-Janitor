@@ -1,0 +1,640 @@
+{
+ "label": "SAMPLE DATA. Output of this project's real cost and waste engines over an invented account. It is not this account's data.",
+ "generated_for_day": "2026-11-30",
+ "data": {
+  "cost_summary": {
+   "tool": "get_cost_summary",
+   "data_source": "AWS Cost Explorer GetCostAndUsage",
+   "metric": "UnblendedCost",
+   "currency": "USD",
+   "kind": "actual",
+   "account_scope": "this account only (LINKED_ACCOUNT filter)",
+   "retrieved_at": "2026-12-01T07:16:14Z",
+   "granularity": "MONTHLY",
+   "requested_range": {
+    "start": "2026-11-01",
+    "end_exclusive": "2026-11-30"
+   },
+   "basis": "net total (after credits and refunds) with a breakdown by charge type",
+   "total": 56.5,
+   "charges_before_credits": 76.5,
+   "credits_and_refunds": -20.0,
+   "by_charge_type": {
+    "Credit": -20.0,
+    "Usage": 76.5
+   },
+   "includes_estimated": false,
+   "periods": [
+    {
+     "start": "x",
+     "end": "y",
+     "amount": 56.5,
+     "charges_before_credits": 76.5,
+     "credits_and_refunds": -20.0,
+     "estimated": false
+    }
+   ],
+   "periods_returned": 1,
+   "notes": [
+    "Credits or refunds reduce the net total. charges_before_credits shows what was actually consumed or billed before they were applied."
+   ]
+  },
+  "cost_services": {
+   "tool": "get_service_costs",
+   "data_source": "AWS Cost Explorer GetCostAndUsage",
+   "metric": "UnblendedCost",
+   "currency": "USD",
+   "kind": "actual",
+   "account_scope": "this account only (LINKED_ACCOUNT filter)",
+   "retrieved_at": "2026-12-01T07:16:14Z",
+   "basis": "charges before credits and refunds",
+   "requested_range": {
+    "start": "2026-11-01",
+    "end_exclusive": "2026-11-30"
+   },
+   "total": 76.5,
+   "includes_estimated": false,
+   "services": [
+    {
+     "service": "Amazon EC2",
+     "amount": 58.0,
+     "share_of_total_percent": 75.82
+    },
+    {
+     "service": "Amazon Bedrock",
+     "amount": 14.5,
+     "share_of_total_percent": 18.95
+    },
+    {
+     "service": "Amazon S3",
+     "amount": 2.9,
+     "share_of_total_percent": 3.79
+    },
+    {
+     "service": "AWS Lambda",
+     "amount": 1.1,
+     "share_of_total_percent": 1.44
+    }
+   ],
+   "services_with_spend": 4,
+   "top_n": 10,
+   "notes": [
+    "Amounts are charges before credits and refunds, so they show consumption. Use get_cost_summary for the credit-adjusted total."
+   ]
+  },
+  "cost_regions": {
+   "tool": "get_regional_costs",
+   "data_source": "AWS Cost Explorer GetCostAndUsage",
+   "metric": "UnblendedCost",
+   "currency": "USD",
+   "kind": "actual",
+   "account_scope": "this account only (LINKED_ACCOUNT filter)",
+   "retrieved_at": "2026-12-01T07:16:14Z",
+   "basis": "charges before credits and refunds",
+   "requested_range": {
+    "start": "2026-11-01",
+    "end_exclusive": "2026-11-30"
+   },
+   "total": 76.5,
+   "includes_estimated": false,
+   "regions": [
+    {
+     "region": "us-east-1",
+     "amount": 61.2,
+     "share_of_total_percent": 80.0
+    },
+    {
+     "region": "eu-west-1",
+     "amount": 11.3,
+     "share_of_total_percent": 14.77
+    },
+    {
+     "region": "ap-south-1",
+     "amount": 4.0,
+     "share_of_total_percent": 5.23
+    }
+   ],
+   "notes": [
+    "Amounts are charges before credits and refunds, so they show consumption. Use get_cost_summary for the credit-adjusted total."
+   ]
+  },
+  "cost_forecast": {
+   "tool": "get_cost_forecast",
+   "data_source": "AWS Cost Explorer GetCostForecast",
+   "metric": "UnblendedCost",
+   "currency": "USD",
+   "kind": "forecast",
+   "account_scope": "this account only (LINKED_ACCOUNT filter)",
+   "retrieved_at": "2026-12-01T07:16:14Z",
+   "granularity": "MONTHLY",
+   "requested_range": {
+    "start": "2026-11-30",
+    "end_exclusive": "2026-12-01"
+   },
+   "forecast_total": 2.7,
+   "periods": [
+    {
+     "start": "2026-11-30",
+     "end": "2026-12-01",
+     "mean": 2.7
+    }
+   ],
+   "notes": [
+    "This is a FORECAST produced by AWS, not spending that has happened.",
+    "AWS does not say whether the forecast is before or after credits, so do not subtract it from or compare it directly with a credit-adjusted total."
+   ]
+  },
+  "cost_investigation": {
+   "tool": "investigate_cost_change",
+   "data_source": "AWS Cost Explorer GetCostAndUsage",
+   "metric": "UnblendedCost",
+   "currency": "USD",
+   "kind": "actual",
+   "account_scope": "this account only (LINKED_ACCOUNT filter)",
+   "retrieved_at": "2026-12-01T07:16:14Z",
+   "basis": "charges before credits and refunds",
+   "reporting_contract": {
+    "headline_and_statements": "built by code from the figures; observed facts only",
+    "possible_explanations": "generic hypotheses chosen by the kind of change; NOT findings and not evidence of cause",
+    "alerts": "P0 critical cost anomalies from the fixed rules in alert_rules; an empty list means none matched; statements are observed facts, not causes",
+    "missing_evidence": "what this analysis cannot see",
+    "confidence": "set by a published rule, see confidence.rule"
+   },
+   "baseline_period": {
+    "name": "LAST_MONTH_SAME_DAYS",
+    "label": "the same first 29 days of last month (2026-10-01 to 2026-10-29)",
+    "start": "2026-10-01",
+    "end_exclusive": "2026-10-30",
+    "days": 29,
+    "all_days_complete": true
+   },
+   "current_period": {
+    "name": "THIS_MONTH",
+    "label": "this month so far (2026-11-01 to 2026-11-29)",
+    "start": "2026-11-01",
+    "end_exclusive": "2026-11-30",
+    "days": 29,
+    "all_days_complete": true
+   },
+   "headline": "Consumption before credits was $76.50 over 29 days in this month so far (2026-11-01 to 2026-11-29), versus $41.60 over 29 days in the same first 29 days of last month (2026-10-01 to 2026-10-29). Per day: $2.64 versus $1.43 (+83.9%).",
+   "totals": {
+    "baseline": 41.6,
+    "current": 76.5,
+    "baseline_per_day": 1.4345,
+    "current_per_day": 2.6379,
+    "change_per_day_percent": 83.9,
+    "change_adjusted_for_days": 34.9
+   },
+   "significance_rule": "flagged when the day-adjusted change is at least $1.00 and is new or stopped spend, or at least 20% of the baseline",
+   "alerts": [
+    {
+     "priority": "P0",
+     "rule": "DAILY_SPIKE",
+     "subject": "2026-11-21",
+     "statement": "[P0] Critical cost anomaly: 2026-11-21 cost $30.00, 15.0 times the median day ($2.00); that is $28.00 above the median day."
+    }
+   ],
+   "alert_rules": {
+    "DAILY_SPIKE": "a day at least 5 times the median day and at least $25 above it",
+    "NEW_SPEND_RATE": "a service with no baseline spend that now costs at least $25 a day",
+    "SURGE": "a service whose day-adjusted increase is at least $100 and at least 100% of its baseline"
+   },
+   "findings": [
+    {
+     "service": "Amazon EC2",
+     "kind": "INCREASE",
+     "facts": {
+      "service": "Amazon EC2",
+      "kind": "INCREASE",
+      "baseline_total": 29.0,
+      "current_total": 58.0,
+      "baseline_per_day": 1.0,
+      "current_per_day": 2.0,
+      "change_adjusted_for_days": 29.0,
+      "change_percent": 100.0,
+      "significant": true,
+      "share_of_total_change_percent": 83.1
+     },
+     "statement": "Amazon EC2 rose: $29.00 in the same first 29 days of last month (2026-10-01 to 2026-10-29) versus $58.00 in this month so far (2026-11-01 to 2026-11-29) (+$29.00 after adjusting for the number of days, +100.0%).",
+     "possible_explanations": [
+      "More usage volume or more resources.",
+      "A configuration or price change, such as instance size, storage class or model.",
+      "A one-off event such as a data transfer or a backfill."
+     ],
+     "suggested_next_steps": [
+      "Look at the usage-type breakdown for this service in Cost Explorer for both periods.",
+      "Check CloudWatch usage metrics for the same window.",
+      "Review recent changes (deployments, configuration) in the window."
+     ]
+    },
+    {
+     "service": "Amazon Bedrock",
+     "kind": "NEW_SPEND",
+     "facts": {
+      "service": "Amazon Bedrock",
+      "kind": "NEW_SPEND",
+      "baseline_total": 0.0,
+      "current_total": 14.5,
+      "baseline_per_day": 0.0,
+      "current_per_day": 0.5,
+      "change_adjusted_for_days": 14.5,
+      "change_percent": null,
+      "significant": true,
+      "share_of_total_change_percent": 41.5
+     },
+     "statement": "Amazon Bedrock appeared with no spend in the baseline period: $0.00 in the same first 29 days of last month (2026-10-01 to 2026-10-29) versus $14.50 in this month so far (2026-11-01 to 2026-11-29) (+$14.50 after adjusting for the number of days).",
+     "possible_explanations": [
+      "A new workload, experiment or deployment started.",
+      "A free-tier allowance or credit that used to cover this service ended.",
+      "Resources were recreated under a different service name."
+     ],
+     "suggested_next_steps": [
+      "Look at the usage-type breakdown for this service in Cost Explorer for both periods.",
+      "Search CloudTrail for create events for this service in the window.",
+      "Ask the team that owns the account or project."
+     ]
+    },
+    {
+     "service": "Amazon ECS",
+     "kind": "DROPPED_TO_ZERO",
+     "facts": {
+      "service": "Amazon ECS",
+      "kind": "DROPPED_TO_ZERO",
+      "baseline_total": 8.7,
+      "current_total": 0.0,
+      "baseline_per_day": 0.3,
+      "current_per_day": 0.0,
+      "change_adjusted_for_days": -8.7,
+      "change_percent": -100.0,
+      "significant": true,
+      "share_of_total_change_percent": -24.9
+     },
+     "statement": "Amazon ECS dropped to zero: $8.70 in the same first 29 days of last month (2026-10-01 to 2026-10-29) versus $0.00 in this month so far (2026-11-01 to 2026-11-29) (-$8.70 after adjusting for the number of days, -100.0%).",
+     "possible_explanations": [
+      "The workload was stopped, scaled to zero or deleted (possible, not confirmed).",
+      "It moved to another account or service.",
+      "Charges for the period have not posted yet."
+     ],
+     "suggested_next_steps": [
+      "Confirm in the service console whether the workload was stopped or removed on purpose.",
+      "Check CloudTrail for stop, scale-down or delete events in the window.",
+      "Check whether the spend moved to another service."
+     ]
+    }
+   ],
+   "minor_findings": [
+    {
+     "service": "AWS Lambda",
+     "kind": "INCREASE",
+     "statement": "AWS Lambda rose: $1.00 in the same first 29 days of last month (2026-10-01 to 2026-10-29) versus $1.10 in this month so far (2026-11-01 to 2026-11-29) (+$0.10 after adjusting for the number of days, +10.0%)."
+    }
+   ],
+   "services_compared": 5,
+   "supporting_evidence": {
+    "service": "Amazon EC2",
+    "top_usage_type_changes": [
+     {
+      "usage_type": "BoxUsage:m5.large",
+      "baseline_total": 29.0,
+      "current_total": 58.0,
+      "change_adjusted_for_days": 29.0
+     },
+     {
+      "usage_type": "DataTransfer-Out",
+      "baseline_total": 1.0,
+      "current_total": 1.5,
+      "change_adjusted_for_days": 0.5
+     }
+    ],
+    "meaning": "Usage types are AWS billing line categories. They show where inside the service the change sits, not why it happened."
+   },
+   "comparability": {
+    "like_for_like": true,
+    "statement": "Both periods are 29 days long. Neither period is marked estimated."
+   },
+   "unusual_days": {
+    "rule": "a day is flagged when it is at least $1.00 above the median day and its modified z-score is at least 3",
+    "days": [
+     {
+      "date": "2026-11-21",
+      "amount": 30.0,
+      "median_day": 2.0,
+      "excess_over_median": 28.0
+     }
+    ]
+   },
+   "credit_context": {
+    "baseline": {
+     "net_after_credits": 31.6,
+     "charges_before_credits": 41.6,
+     "credits_and_refunds": -10.0
+    },
+    "current": {
+     "net_after_credits": 56.5,
+     "charges_before_credits": 76.5,
+     "credits_and_refunds": -20.0
+    }
+   },
+   "missing_evidence": [
+    "Usage quantities (hours, requests, tokens, GB) are not part of these figures.",
+    "Resource-level detail and cost-allocation tags are not part of these figures.",
+    "No deployment or change history is available to this tool, so causes cannot be confirmed."
+   ],
+   "confidence": {
+    "level": "HIGH",
+    "reasons": [
+     "both periods are complete, equal in length and not estimated"
+    ],
+    "rule": "LOW if period lengths differ or total spend is under $1; MEDIUM if any period is estimated or incomplete; otherwise HIGH"
+   },
+   "includes_estimated": false,
+   "notes": [
+    "Credits or refunds applied in these periods. The figures here are charges before credits (consumption); see credit_context for the net amounts.",
+    "Served partly or fully from a short-lived cache."
+   ]
+  },
+  "cost_period": {
+   "tool": "resolve_period",
+   "data_source": "AWS Cost Explorer GetCostAndUsage",
+   "metric": "UnblendedCost",
+   "currency": "USD",
+   "kind": "actual",
+   "account_scope": "this account only (LINKED_ACCOUNT filter)",
+   "retrieved_at": "2026-12-01T07:16:14Z",
+   "period": {
+    "name": "THIS_MONTH",
+    "label": "this month so far (2026-11-01 to 2026-11-29)",
+    "start": "2026-11-01",
+    "end_exclusive": "2026-11-30",
+    "days": 29,
+    "all_days_complete": true
+   },
+   "today_utc": "2026-11-30",
+   "usage_hint": "end_exclusive is the value to pass as end_date to the other cost tools",
+   "notes": [
+    "The dates were computed by code from today's UTC date. The end date is exclusive."
+   ]
+  },
+  "waste_scan": {
+   "tool": "scan_waste",
+   "report_text": "Scanned us-east-1: 5 finding(s) (P1: 1, P2: 3, P3: 1). Sum of the estimated monthly savings that could be computed: $104.73. This is a sum of estimates and upper bounds, not a promise.\n\n1. [P1] EC2_INSTANCE i-0idle (us-east-1): A running EC2 instance looks idle on CPU and network. Estimated saving $70.08 a month (estimate; basis: $0.096 per hour x 730 hours (AWS Price List API (on-demand list price)). Assumes no Savings Plan or Reserved Instance covers it, and EBS storage keeps costing after a stop.). Confidence MEDIUM (14 days of data; CPU and network both very low; memory and application load not visible). Operational risk HIGH: Stopping interrupts whatever runs on it, including jobs that are quiet in this window. Recommended: Ask the owner and check application metrics. If it is not needed, stop it first (reversible), then terminate after a quiet period. Executable by this agent: no. A person must act in the AWS console or CLI.\n2. [P2] EBS_VOLUME vol-0c2d (us-east-1): An EBS volume is not attached to any instance. Estimated saving $16.00 a month (estimate; basis: 200 GB x $0.08 per GB-month (AWS Price List API (on-demand list price)); excludes provisioned IOPS and throughput charges, so the real cost is higher). Confidence MEDIUM (unattached right now; the time it has been unattached is unknown). Operational risk HIGH: no snapshot from the last 30 days exists, so deleting it would lose its data Recommended: Ask the owner. If it is not needed, snapshot it first (unless a recent snapshot exists), then delete it. Executable by this agent: no. A person must act in the AWS console or CLI.\n3. [P2] EBS_SNAPSHOT snap-0d4e (us-east-1): An old EBS snapshot is not used by an AMI or AWS Backup. Estimated saving $15.00 a month (upper bound; basis: 300 GB x $0.05 per GB-month (AWS Price List API (on-demand list price)). UPPER BOUND: snapshots are incremental, so the stored size is usually smaller than the volume size.). Confidence MEDIUM (older than 90 days; source volume gone; retention requirements are unknown). Operational risk MEDIUM: A snapshot may be the only restore point for data that no longer exists elsewhere. Recommended: Check the owner's retention or compliance needs. If there are none, delete it, or move rarely used snapshots to the archive tier. Executable by this agent: no. A person must act in the AWS console or CLI.\n4. [P2] ELASTIC_IP eipalloc-0a1b (us-east-1): An Elastic IP address is allocated but not attached to anything. Estimated saving $3.65 a month (estimate; basis: $0.005 per idle address per hour x 730 hours (AWS Price List API (on-demand list price))). Confidence MEDIUM (unassociated right now; how long it has been unassociated is unknown). Operational risk MEDIUM: Releasing is irreversible: the specific address cannot be recovered, and external systems may still point at it. Recommended: Confirm nothing depends on this address (DNS records, partner allow-lists), then release it. Executable by this agent: no. A person must act in the AWS console or CLI.\n5. [P3] SQS_QUEUE 2 expired sandbox queues (us-east-1): Expired sandbox queues are still present. Estimated saving $0.00 a month (estimate; basis: SQS bills per request, so idle queues cost effectively nothing; this is housekeeping, not a saving.). Confidence HIGH (the tags say sandbox and expired). Operational risk LOW: Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before each delete. Recommended: Ask Cost Janitor to clean them up one at a time. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it. Executable by this agent: yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it).\n\nInspected in us-east-1: 1 Elastic IPs, 1 volumes in state available, 1 snapshots, 1 running instances, 3 sandbox queues. Errors: none. Not checked: NAT gateways, load balancers, RDS, ElastiCache, OpenSearch, Lambda, S3, DynamoDB and other services; Savings Plans and Reserved Instance coverage; other regions and accounts. An empty result means nothing matched these rules in the places that were checked, not that the account has no waste.",
+   "headline": "Scanned us-east-1: 5 finding(s) (P1: 1, P2: 3, P3: 1). Sum of the estimated monthly savings that could be computed: $104.73. This is a sum of estimates and upper bounds, not a promise.",
+   "coverage_statement": "Inspected in us-east-1: 1 Elastic IPs, 1 volumes in state available, 1 snapshots, 1 running instances, 3 sandbox queues. Errors: none. Not checked: NAT gateways, load balancers, RDS, ElastiCache, OpenSearch, Lambda, S3, DynamoDB and other services; Savings Plans and Reserved Instance coverage; other regions and accounts. An empty result means nothing matched these rules in the places that were checked, not that the account has no waste.",
+   "data_source": "EC2, CloudWatch, SQS read-only APIs and the AWS Price List API",
+   "currency": "USD",
+   "account": "111122223333",
+   "scanned_at": "2026-12-01T12:00:00Z",
+   "resource_type": "ALL",
+   "regions_scanned": [
+    "us-east-1"
+   ],
+   "reporting_contract": {
+    "findings": "produced by fixed rules, listed in rules; each has evidence",
+    "estimated_monthly_savings": "derived from list prices and the resource's own size, with its basis; null when it cannot be derived",
+    "recommendation": "advice for a person; only currently_executable=true items can be acted on, and only through the governed cleanup workflow"
+   },
+   "rules": {
+    "snapshot_min_age_days": 90,
+    "volume_min_age_days": 7,
+    "idle_window_days": 14,
+    "idle_if": "highest daily CPU average below 5.0%, highest daily CPU peak below 20.0% and network under 5 MB per day",
+    "lightly_used_if": "highest daily CPU average below 20.0% and highest daily CPU peak below 40.0% (and not idle)",
+    "priority": "P1: estimated saving of at least $20 a month with MEDIUM or HIGH confidence. P2: at least $1, or a lightly used instance. P3: the rest. P0 (a critical cost anomaly) comes from cost investigations, never from this scan.",
+    "hours_per_month": 730
+   },
+   "findings_total": 5,
+   "findings_by_priority": {
+    "P1": 1,
+    "P2": 3,
+    "P3": 1
+   },
+   "findings": [
+    {
+     "id": "EC2_INSTANCE:i-0idle",
+     "resource_id": "i-0idle",
+     "resource_type": "EC2_INSTANCE",
+     "account": "111122223333",
+     "region": "us-east-1",
+     "ownership_tags": {
+      "Owner": "team-ml"
+     },
+     "other_tags_hidden": 0,
+     "state": "running, m5.large",
+     "observation": "Utilization window: the last 14 days (instance launched 90 days ago).",
+     "evidence": [
+      "CPU over the last 14 days: highest daily average 1.5%, highest daily peak 8.0%, mean 1.5%.",
+      "Network: about 0.19 MB per day in and out.",
+      "CPU and network are the only signals used. Memory, disk, application load and scheduled jobs are not visible to this scan."
+     ],
+     "potential_monthly_cost": 70.08,
+     "estimated_monthly_savings": {
+      "amount": 70.08,
+      "kind": "estimate",
+      "basis": "$0.096 per hour x 730 hours (AWS Price List API (on-demand list price)). Assumes no Savings Plan or Reserved Instance covers it, and EBS storage keeps costing after a stop."
+     },
+     "confidence": "MEDIUM",
+     "confidence_reasons": [
+      "14 days of data",
+      "CPU and network both very low",
+      "memory and application load not visible"
+     ],
+     "recommendation": {
+      "priority": "P1",
+      "finding": "A running EC2 instance looks idle on CPU and network.",
+      "recommended_action": "Ask the owner and check application metrics. If it is not needed, stop it first (reversible), then terminate after a quiet period.",
+      "operational_risk": "HIGH",
+      "risk_reason": "Stopping interrupts whatever runs on it, including jobs that are quiet in this window.",
+      "human_approval_required": true,
+      "currently_executable": false,
+      "execution_path": "none: recommendation only. A person must act in the AWS console or CLI."
+     },
+     "cleanup_permitted": false,
+     "statement": "[P1] EC2_INSTANCE i-0idle (us-east-1): A running EC2 instance looks idle on CPU and network. Estimated saving $70.08 a month (estimate; basis: $0.096 per hour x 730 hours (AWS Price List API (on-demand list price)). Assumes no Savings Plan or Reserved Instance covers it, and EBS storage keeps costing after a stop.). Confidence MEDIUM (14 days of data; CPU and network both very low; memory and application load not visible). Operational risk HIGH: Stopping interrupts whatever runs on it, including jobs that are quiet in this window. Recommended: Ask the owner and check application metrics. If it is not needed, stop it first (reversible), then terminate after a quiet period. Executable by this agent: no. A person must act in the AWS console or CLI."
+    },
+    {
+     "id": "EBS_VOLUME:vol-0c2d",
+     "resource_id": "vol-0c2d",
+     "resource_type": "EBS_VOLUME",
+     "account": "111122223333",
+     "region": "us-east-1",
+     "ownership_tags": {
+      "Owner": "team-web"
+     },
+     "other_tags_hidden": 0,
+     "state": "available (not attached)",
+     "observation": "Not attached at scan time; created 75 days ago. EC2 does not record when it was detached (CloudTrail would).",
+     "evidence": [
+      "200 GB gp3 volume in state 'available'.",
+      "Encrypted: True.",
+      "No snapshot from the last 30 days exists, so deleting it would lose its data."
+     ],
+     "potential_monthly_cost": 16.0,
+     "estimated_monthly_savings": {
+      "amount": 16.0,
+      "kind": "estimate",
+      "basis": "200 GB x $0.08 per GB-month (AWS Price List API (on-demand list price)); excludes provisioned IOPS and throughput charges, so the real cost is higher"
+     },
+     "confidence": "MEDIUM",
+     "confidence_reasons": [
+      "unattached right now",
+      "the time it has been unattached is unknown"
+     ],
+     "recommendation": {
+      "priority": "P2",
+      "finding": "An EBS volume is not attached to any instance.",
+      "recommended_action": "Ask the owner. If it is not needed, snapshot it first (unless a recent snapshot exists), then delete it.",
+      "operational_risk": "HIGH",
+      "risk_reason": "no snapshot from the last 30 days exists, so deleting it would lose its data",
+      "human_approval_required": true,
+      "currently_executable": false,
+      "execution_path": "none: recommendation only. A person must act in the AWS console or CLI."
+     },
+     "cleanup_permitted": false,
+     "statement": "[P2] EBS_VOLUME vol-0c2d (us-east-1): An EBS volume is not attached to any instance. Estimated saving $16.00 a month (estimate; basis: 200 GB x $0.08 per GB-month (AWS Price List API (on-demand list price)); excludes provisioned IOPS and throughput charges, so the real cost is higher). Confidence MEDIUM (unattached right now; the time it has been unattached is unknown). Operational risk HIGH: no snapshot from the last 30 days exists, so deleting it would lose its data Recommended: Ask the owner. If it is not needed, snapshot it first (unless a recent snapshot exists), then delete it. Executable by this agent: no. A person must act in the AWS console or CLI."
+    },
+    {
+     "id": "EBS_SNAPSHOT:snap-0d4e",
+     "resource_id": "snap-0d4e",
+     "resource_type": "EBS_SNAPSHOT",
+     "account": "111122223333",
+     "region": "us-east-1",
+     "ownership_tags": {},
+     "other_tags_hidden": 0,
+     "state": "completed",
+     "observation": "Created 260 days ago.",
+     "evidence": [
+      "Snapshot of a 300 GB volume, 260 days old.",
+      "The source volume no longer exists.",
+      "Not used by any AMI owned by this account.",
+      "Not managed by AWS Backup."
+     ],
+     "potential_monthly_cost": 15.0,
+     "estimated_monthly_savings": {
+      "amount": 15.0,
+      "kind": "upper_bound",
+      "basis": "300 GB x $0.05 per GB-month (AWS Price List API (on-demand list price)). UPPER BOUND: snapshots are incremental, so the stored size is usually smaller than the volume size."
+     },
+     "confidence": "MEDIUM",
+     "confidence_reasons": [
+      "older than 90 days",
+      "source volume gone",
+      "retention requirements are unknown"
+     ],
+     "recommendation": {
+      "priority": "P2",
+      "finding": "An old EBS snapshot is not used by an AMI or AWS Backup.",
+      "recommended_action": "Check the owner's retention or compliance needs. If there are none, delete it, or move rarely used snapshots to the archive tier.",
+      "operational_risk": "MEDIUM",
+      "risk_reason": "A snapshot may be the only restore point for data that no longer exists elsewhere.",
+      "human_approval_required": true,
+      "currently_executable": false,
+      "execution_path": "none: recommendation only. A person must act in the AWS console or CLI."
+     },
+     "cleanup_permitted": false,
+     "statement": "[P2] EBS_SNAPSHOT snap-0d4e (us-east-1): An old EBS snapshot is not used by an AMI or AWS Backup. Estimated saving $15.00 a month (upper bound; basis: 300 GB x $0.05 per GB-month (AWS Price List API (on-demand list price)). UPPER BOUND: snapshots are incremental, so the stored size is usually smaller than the volume size.). Confidence MEDIUM (older than 90 days; source volume gone; retention requirements are unknown). Operational risk MEDIUM: A snapshot may be the only restore point for data that no longer exists elsewhere. Recommended: Check the owner's retention or compliance needs. If there are none, delete it, or move rarely used snapshots to the archive tier. Executable by this agent: no. A person must act in the AWS console or CLI."
+    },
+    {
+     "id": "ELASTIC_IP:eipalloc-0a1b",
+     "resource_id": "eipalloc-0a1b",
+     "resource_type": "ELASTIC_IP",
+     "account": "111122223333",
+     "region": "us-east-1",
+     "ownership_tags": {
+      "Owner": "team-data"
+     },
+     "other_tags_hidden": 0,
+     "state": "not associated",
+     "observation": "State at scan time. EC2 does not record since when an address has been unassociated.",
+     "evidence": [
+      "The address is allocated (vpc) and not associated with an instance or network interface."
+     ],
+     "potential_monthly_cost": 3.65,
+     "estimated_monthly_savings": {
+      "amount": 3.65,
+      "kind": "estimate",
+      "basis": "$0.005 per idle address per hour x 730 hours (AWS Price List API (on-demand list price))"
+     },
+     "confidence": "MEDIUM",
+     "confidence_reasons": [
+      "unassociated right now",
+      "how long it has been unassociated is unknown"
+     ],
+     "recommendation": {
+      "priority": "P2",
+      "finding": "An Elastic IP address is allocated but not attached to anything.",
+      "recommended_action": "Confirm nothing depends on this address (DNS records, partner allow-lists), then release it.",
+      "operational_risk": "MEDIUM",
+      "risk_reason": "Releasing is irreversible: the specific address cannot be recovered, and external systems may still point at it.",
+      "human_approval_required": true,
+      "currently_executable": false,
+      "execution_path": "none: recommendation only. A person must act in the AWS console or CLI."
+     },
+     "cleanup_permitted": false,
+     "statement": "[P2] ELASTIC_IP eipalloc-0a1b (us-east-1): An Elastic IP address is allocated but not attached to anything. Estimated saving $3.65 a month (estimate; basis: $0.005 per idle address per hour x 730 hours (AWS Price List API (on-demand list price))). Confidence MEDIUM (unassociated right now; how long it has been unassociated is unknown). Operational risk MEDIUM: Releasing is irreversible: the specific address cannot be recovered, and external systems may still point at it. Recommended: Confirm nothing depends on this address (DNS records, partner allow-lists), then release it. Executable by this agent: no. A person must act in the AWS console or CLI."
+    },
+    {
+     "id": "SQS_QUEUE:2 expired sandbox queues",
+     "resource_id": "2 expired sandbox queues",
+     "resource_type": "SQS_QUEUE",
+     "account": "111122223333",
+     "region": "us-east-1",
+     "ownership_tags": {},
+     "other_tags_hidden": 0,
+     "state": "sandbox, expired",
+     "observation": "Each queue's own ExpiresOn tag is in the past.",
+     "evidence": [
+      "2 queue(s) tagged Lifecycle=sandbox with an ExpiresOn date in the past and not marked Keep=true.",
+      "Names: janitor-sbx-old-01, janitor-sbx-old-02"
+     ],
+     "potential_monthly_cost": 0.0,
+     "estimated_monthly_savings": {
+      "amount": 0.0,
+      "kind": "estimate",
+      "basis": "SQS bills per request, so idle queues cost effectively nothing; this is housekeeping, not a saving."
+     },
+     "confidence": "HIGH",
+     "confidence_reasons": [
+      "the tags say sandbox and expired"
+     ],
+     "recommendation": {
+      "priority": "P3",
+      "finding": "Expired sandbox queues are still present.",
+      "recommended_action": "Ask Cost Janitor to clean them up one at a time. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+      "operational_risk": "LOW",
+      "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before each delete.",
+      "human_approval_required": true,
+      "currently_executable": true,
+      "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+     },
+     "cleanup_permitted": true,
+     "resource_ids": [
+      "janitor-sbx-old-01",
+      "janitor-sbx-old-02"
+     ],
+     "statement": "[P3] SQS_QUEUE 2 expired sandbox queues (us-east-1): Expired sandbox queues are still present. Estimated saving $0.00 a month (estimate; basis: SQS bills per request, so idle queues cost effectively nothing; this is housekeeping, not a saving.). Confidence HIGH (the tags say sandbox and expired). Operational risk LOW: Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before each delete. Recommended: Ask Cost Janitor to clean them up one at a time. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it. Executable by this agent: yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+    }
+   ],
+   "truncated": false,
+   "total_estimated_monthly_savings": 104.73,
+   "savings_unknown_count": 0,
+   "total_savings_note": "A sum of estimates and upper bounds. It is not a promise: items may overlap with discounts, and several are only possible if the owner agrees.",
+   "coverage": {
+    "inspected": {
+     "ELASTIC_IPS": 1,
+     "EBS_VOLUMES": 1,
+     "EBS_SNAPSHOTS": 1,
+     "EC2_INSTANCES": 1,
+     "SQS_QUEUES": 3
+    },
+    "skipped": [],
+    "skipped_total": 0,
+    "errors": [],
+    "not_checked": [
+     "NAT gateways, load balancers, RDS, ElastiCache, OpenSearch, Lambda, S3, DynamoDB and other services are not inspected by this version",
+     "Savings Plans and Reserved Instance coverage is not considered, so EC2 estimates use on-demand list prices",
+     "Regions outside us-east-1 and other accounts are never inspected"
+    ]
+   }
+  }
+ }
+}

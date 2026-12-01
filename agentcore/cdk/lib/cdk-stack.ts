@@ -8,7 +8,7 @@ import {
   type CustomJWTAuthorizerConfig,
   type HarnessDeploymentConfig,
 } from '@aws/agentcore-cdk';
-import { CfnOutput, Stack, type StackProps } from 'aws-cdk-lib';
+import { CfnOutput, CfnResource, Stack, type StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { Construct } from 'constructs';
 
@@ -124,6 +124,19 @@ export class AgentCoreStack extends Stack {
       appProps.credentials = credentials;
     }
     this.application = new AgentCoreApplication(this, 'Application', appProps as any);
+
+    // Cost Janitor customization: lifecycle hooks as infrastructure. The CLI's harness schema has no `hooks` field yet, but
+    // the CloudFormation resource does. Declaring them here means every harness update keeps the hooks, with no window in
+    // which a new harness version runs without them (the old approach was scripts/apply_hooks.py after each deploy).
+    const hookArn = `arn:${this.partition}:lambda:${this.region}:${this.account}:function:janitor-dev-hook`;
+    for (const node of this.node.findAll()) {
+      if (node instanceof CfnResource && node.cfnResourceType === 'AWS::BedrockAgentCore::Harness') {
+        node.addPropertyOverride('Hooks', [
+          { BeforeInvocation: { Name: 'guardrail_and_shape', Target: { Lambda: { Arn: hookArn, TimeoutSeconds: 15, FailureMode: 'deny' } } } },
+          { BeforeToolCall: { Name: 'tool_allowlist', Target: { Lambda: { Arn: hookArn, TimeoutSeconds: 10, FailureMode: 'deny' } } } },
+        ]);
+      }
+    }
 
     // Create AgentCoreMcp if there are gateways configured
     if (mcpSpec?.agentCoreGateways && mcpSpec.agentCoreGateways.length > 0) {

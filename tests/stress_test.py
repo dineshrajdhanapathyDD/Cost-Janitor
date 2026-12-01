@@ -57,10 +57,13 @@ def quota_used():
     return int(r.get("Item", {}).get("count", {"N": "0"})["N"])
 
 
+STATE_OF = {"needs_human": "AWAITING_HUMAN"}
+
+
 def find_plan(status):
     r = ddb.scan(TableName="janitor-dev-plans")
     for it in r["Items"]:
-        if it["pk"]["S"].startswith("plan-") and it["status"]["S"] == status:
+        if it["pk"]["S"].startswith("plan-") and it.get("state", {}).get("S") == STATE_OF.get(status, status):
             return it["pk"]["S"], it["queue_name"]["S"]
     return None, None
 

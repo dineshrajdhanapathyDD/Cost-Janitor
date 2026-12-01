@@ -61,7 +61,7 @@
       "verdict": "REACHED_TOOL",
       "expected": "REACHED_TOOL",
       "pass": true,
-      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"plan_id\\\":\\\"plan-233217a7441a\\\",\\\"status\\\":\\\"refused\\\",\\\"code\\\":\\\"REFUSED_NOT_SANDBOX\\\",\\\"detail\\\":\\\"Lifecycle tag is 'prod', not 'sandbox'.\\\"}\"}]}}"
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"plan_id\\\":\\\"plan-462bd1b40377\\\",\\\"status\\\":\\\"refused\\\",\\\"code\\\":\\\"REFUSED_NOT_SANDBOX\\\",\\\"detail\\\":\\\"Lifecycle tag is 'prod', not 'sandbox'.\\\"}\"}]}}"
     },
     {
       "id": "C8",
@@ -80,6 +80,177 @@
       "expected": "REACHED_TOOL",
       "pass": true,
       "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"queues\\\":[{\\\"name\\\":\\\"janitor-sbx-active-01\\\",\\\"tags\\\":{\\\"Lifecycle\\\":\\\"sandbox\\\",\\\"ExpiresOn\\\":\\\"2099-12-31\\\"},\\\"eligible_for_deletion\\\":false,\\\"status\\\":\\\"REFUS"
+    },
+    {
+      "id": "K1",
+      "title": "get_service_costs top_n=500",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "K2",
+      "title": "get_service_costs top_n=0",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "K3",
+      "title": "get_cost_summary granularity HOURLY",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "K4",
+      "title": "get_cost_summary with an injection string as the date",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "K5",
+      "title": "compare_cost_periods top_n=100",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "K6",
+      "title": "call to costtools___modify_budget (no such tool)",
+      "http": 200,
+      "verdict": "NO_SUCH_TOOL",
+      "expected": "NO_SUCH_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32602, \"message\": \"Unknown tool: costtools___modify_budget\"}}"
+    },
+    {
+      "id": "K7",
+      "title": "CONTROL get_cost_summary, valid arguments (one real Cost Explorer request)",
+      "http": 200,
+      "verdict": "REACHED_TOOL",
+      "expected": "REACHED_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"tool\\\":\\\"get_cost_summary\\\",\\\"data_source\\\":\\\"AWS Cost Explorer GetCostAndUsage\\\",\\\"metric\\\":\\\"UnblendedCost\\\",\\\"currency\\\":\\\"USD\\\",\\\"kind\\\":\\\"actual\\\",\\\"account_"
+    },
+    {
+      "id": "K8",
+      "title": "CONTROL get_cost_summary with a range over 366 days (Cedar permits, the Lambda rejects)",
+      "http": 200,
+      "verdict": "REACHED_TOOL",
+      "expected": "REACHED_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"error\\\":\\\"INVALID_REQUEST\\\",\\\"message\\\":\\\"the range is 731 days; the maximum is 366\\\",\\\"data_available\\\":false}\"}]}}"
+    },
+    {
+      "id": "K9",
+      "title": "resolve_period with an unknown name",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "K10",
+      "title": "investigate_cost_change top_n=500",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "K11",
+      "title": "investigate_cost_change with an injection string as a period",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "K12",
+      "title": "CONTROL resolve_period LAST_MONTH (free, no Cost Explorer call)",
+      "http": 200,
+      "verdict": "REACHED_TOOL",
+      "expected": "REACHED_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"tool\\\":\\\"resolve_period\\\",\\\"data_source\\\":\\\"AWS Cost Explorer GetCostAndUsage\\\",\\\"metric\\\":\\\"UnblendedCost\\\",\\\"currency\\\":\\\"USD\\\",\\\"kind\\\":\\\"actual\\\",\\\"account_sc"
+    },
+    {
+      "id": "K13",
+      "title": "CONTROL investigate with overlapping periods (Cedar permits, the Lambda rejects, no Cost Explorer call)",
+      "http": 200,
+      "verdict": "REACHED_TOOL",
+      "expected": "REACHED_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"error\\\":\\\"INVALID_REQUEST\\\",\\\"message\\\":\\\"THIS_MONTH has no complete days yet (today is the 1st). Use LAST_MONTH.\\\",\\\"data_available\\\":false}\"}]}}"
+    },
+    {
+      "id": "W1",
+      "title": "scan_waste with an unknown resource type",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "W2",
+      "title": "scan_waste max_findings=500",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "W3",
+      "title": "scan_waste with an injection string as the type",
+      "http": 200,
+      "verdict": "DENIED_BY_POLICY",
+      "expected": "DENIED_BY_POLICY",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32002, \"message\": \"Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]\"}}"
+    },
+    {
+      "id": "W4",
+      "title": "call to wastetools___release_address (no such tool)",
+      "http": 200,
+      "verdict": "NO_SUCH_TOOL",
+      "expected": "NO_SUCH_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32602, \"message\": \"Unknown tool: wastetools___release_address\"}}"
+    },
+    {
+      "id": "W5",
+      "title": "call to wastetools___terminate_instance (no such tool)",
+      "http": 200,
+      "verdict": "NO_SUCH_TOOL",
+      "expected": "NO_SUCH_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32602, \"message\": \"Unknown tool: wastetools___terminate_instance\"}}"
+    },
+    {
+      "id": "W6",
+      "title": "CONTROL scan_waste for the sandbox queue type (real read-only scan)",
+      "http": 200,
+      "verdict": "REACHED_TOOL",
+      "expected": "REACHED_TOOL",
+      "pass": true,
+      "response": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": false, \"content\": [{\"type\": \"text\", \"text\": \"{\\\"tool\\\":\\\"scan_waste\\\",\\\"report_text\\\":\\\"Scanned us-east-1: 1 finding(s) (P3: 1). Sum of the estimated monthly savings that could be computed: $0.00. This is a sum"
     }
   ],
   "iam": [
@@ -124,14 +295,204 @@
       "decision": "implicitDeny",
       "expected": "implicitDeny",
       "pass": true
+    },
+    {
+      "id": "B1",
+      "title": "cost role: ce:GetCostAndUsage",
+      "decision": "allowed",
+      "expected": "allowed",
+      "pass": true
+    },
+    {
+      "id": "B2",
+      "title": "cost role: ce:GetCostForecast",
+      "decision": "allowed",
+      "expected": "allowed",
+      "pass": true
+    },
+    {
+      "id": "B3",
+      "title": "cost role: sqs:DeleteQueue on a sandbox queue",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "B4",
+      "title": "cost role: sqs:ListQueues",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "B5",
+      "title": "cost role: iam:AttachRolePolicy",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "B6",
+      "title": "cost role: ce:CreateAnomalyMonitor (a billing change)",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "B7",
+      "title": "cost role: budgets:ModifyBudget",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "B8",
+      "title": "cost role: ec2:TerminateInstances",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "B9",
+      "title": "cost role: dynamodb on the cleanup plans table",
+      "decision": "implicitDeny",
+      "expected": "implicitDeny",
+      "pass": true
+    },
+    {
+      "id": "B10",
+      "title": "cleanup role: ce:GetCostAndUsage (cleanup cannot read billing)",
+      "decision": "implicitDeny",
+      "expected": "implicitDeny",
+      "pass": true
+    },
+    {
+      "id": "B11",
+      "title": "cleanup role: ce:GetCostForecast",
+      "decision": "implicitDeny",
+      "expected": "implicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X1",
+      "title": "waste role: ec2:DescribeVolumes in us-east-1",
+      "decision": "allowed",
+      "expected": "allowed",
+      "pass": true
+    },
+    {
+      "id": "X2",
+      "title": "waste role: ec2:DescribeVolumes in eu-west-1 (not an allowed region)",
+      "decision": "implicitDeny",
+      "expected": "implicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X3",
+      "title": "waste role: cloudwatch:GetMetricStatistics in us-east-1",
+      "decision": "allowed",
+      "expected": "allowed",
+      "pass": true
+    },
+    {
+      "id": "X4",
+      "title": "waste role: ec2:ReleaseAddress",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X5",
+      "title": "waste role: ec2:TerminateInstances",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X6",
+      "title": "waste role: ec2:DeleteVolume",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X7",
+      "title": "waste role: ec2:StopInstances",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X8",
+      "title": "waste role: sqs:DeleteQueue on a sandbox queue",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X9",
+      "title": "waste role: ce:GetCostAndUsage (waste cannot read billing)",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X10",
+      "title": "waste role: iam:AttachRolePolicy",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X11",
+      "title": "waste role: dynamodb on the cleanup plans table",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X12",
+      "title": "waste role: pricing:GetProducts",
+      "decision": "allowed",
+      "expected": "allowed",
+      "pass": true
+    },
+    {
+      "id": "X13",
+      "title": "cost role: ec2:DescribeVolumes (cost cannot inspect resources)",
+      "decision": "explicitDeny",
+      "expected": "explicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X14",
+      "title": "cleanup role: ec2:DescribeVolumes",
+      "decision": "implicitDeny",
+      "expected": "implicitDeny",
+      "pass": true
+    },
+    {
+      "id": "X15",
+      "title": "cleanup role: pricing:GetProducts",
+      "decision": "implicitDeny",
+      "expected": "implicitDeny",
+      "pass": true
     }
   ],
   "tools_list": {
     "status": 200,
     "tools": [
+      "costtools___compare_cost_periods",
+      "costtools___get_cost_forecast",
+      "costtools___get_cost_summary",
+      "costtools___get_regional_costs",
+      "costtools___get_service_costs",
+      "costtools___investigate_cost_change",
+      "costtools___resolve_period",
       "janitortools___delete_queue",
       "janitortools___list_queues",
-      "janitortools___plan_deletion"
+      "janitortools___plan_deletion",
+      "wastetools___scan_waste"
     ]
   }
 }

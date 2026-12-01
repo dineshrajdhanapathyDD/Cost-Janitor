@@ -11,6 +11,7 @@ import uuid
 
 import boto3
 from botocore.config import Config
+from botocore.exceptions import EventStreamError
 
 REGION = "us-east-1"
 HARNESS_ARN = "arn:aws:bedrock-agentcore:us-east-1:111122223333:harness/costjanitor_janitor-ZeTVQYmafX"
@@ -29,30 +30,33 @@ def run(prompt: str, session_id: str | None = None, verbose: bool = True) -> dic
     )
     out = {"session_id": sid, "text": "", "tool_calls": [], "hook_events": [], "stop_reason": None, "events": []}
     tool_idx = {}
-    for ev in resp["stream"]:
-        kind = next(iter(ev.keys()))
-        out["events"].append(kind)
-        body = ev[kind]
-        if kind == "contentBlockStart":
-            tu = (body.get("start") or {}).get("toolUse")
-            if tu:
-                tool_idx[body["contentBlockIndex"]] = {"name": tu.get("name"), "input": ""}
-        elif kind == "contentBlockDelta":
-            d = body.get("delta", {})
-            if "text" in d:
-                out["text"] += d["text"]
-            if "toolUse" in d and body["contentBlockIndex"] in tool_idx:
-                tool_idx[body["contentBlockIndex"]]["input"] += d["toolUse"].get("input", "")
-        elif kind == "contentBlockStop":
-            if body["contentBlockIndex"] in tool_idx:
-                t = tool_idx.pop(body["contentBlockIndex"])
-                out["tool_calls"].append({"name": t["name"], "input": t["input"]})
-        elif kind == "hookEvent":
-            out["hook_events"].append(body)
-        elif kind == "messageStop":
-            out["stop_reason"] = body.get("stopReason")
-        elif kind in ("toolResult", "toolResultBlockStart", "toolResultBlockDelta"):
-            out.setdefault("tool_results", []).append(body)
+    try:
+        for ev in resp["stream"]:
+            kind = next(iter(ev.keys()))
+            out["events"].append(kind)
+            body = ev[kind]
+            if kind == "contentBlockStart":
+                tu = (body.get("start") or {}).get("toolUse")
+                if tu:
+                    tool_idx[body["contentBlockIndex"]] = {"name": tu.get("name"), "input": ""}
+            elif kind == "contentBlockDelta":
+                d = body.get("delta", {})
+                if "text" in d:
+                    out["text"] += d["text"]
+                if "toolUse" in d and body["contentBlockIndex"] in tool_idx:
+                    tool_idx[body["contentBlockIndex"]]["input"] += d["toolUse"].get("input", "")
+            elif kind == "contentBlockStop":
+                if body["contentBlockIndex"] in tool_idx:
+                    t = tool_idx.pop(body["contentBlockIndex"])
+                    out["tool_calls"].append({"name": t["name"], "input": t["input"]})
+            elif kind == "hookEvent":
+                out["hook_events"].append(body)
+            elif kind == "messageStop":
+                out["stop_reason"] = body.get("stopReason")
+            elif kind in ("toolResult", "toolResultBlockStart", "toolResultBlockDelta"):
+                out.setdefault("tool_results", []).append(body)
+    except EventStreamError as e:  # e.g. the model hit its output limit: keep what streamed so far and say why
+        out["error"] = str(e)[:300]
     if verbose:
         print(json.dumps({k: v for k, v in out.items() if k != "events"}, indent=1, default=str))
     return out

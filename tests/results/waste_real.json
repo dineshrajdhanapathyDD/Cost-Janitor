@@ -1,0 +1,414 @@
+{
+  "ALL": {
+    "tool": "scan_waste",
+    "data_source": "EC2, CloudWatch, SQS read-only APIs and the AWS Price List API",
+    "currency": "USD",
+    "account": "111122223333",
+    "scanned_at": "2026-11-30T20:48:33Z",
+    "resource_type": "ALL",
+    "regions_scanned": [
+      "us-east-1"
+    ],
+    "reporting_contract": {
+      "findings": "produced by fixed rules, listed in rules; each has evidence",
+      "estimated_monthly_savings": "derived from list prices and the resource's own size, with its basis; null when it cannot be derived",
+      "recommendation": "advice for a person; only currently_executable=true items can be acted on, and only through the governed cleanup workflow"
+    },
+    "rules": {
+      "snapshot_min_age_days": 90,
+      "volume_min_age_days": 7,
+      "idle_window_days": 14,
+      "idle_if": "highest daily CPU average below 5.0%, highest daily CPU peak below 20.0% and network under 5 MB per day",
+      "lightly_used_if": "highest daily CPU average below 20.0% and highest daily CPU peak below 40.0% (and not idle)",
+      "priority": "P1: estimated saving of at least $20 a month with MEDIUM or HIGH confidence. P2: at least $1, or a lightly used instance. P3: the rest. P0 (a critical cost anomaly) comes from cost investigations, never from this scan.",
+      "hours_per_month": 730
+    },
+    "findings_total": 9,
+    "findings_by_priority": {
+      "P3": 9
+    },
+    "findings": [
+      {
+        "id": "SQS_QUEUE:janitor-sbx-notes",
+        "resource_id": "janitor-sbx-notes",
+        "resource_type": "SQS_QUEUE",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "dines",
+          "Project": "cost-janitor",
+          "Environment": "dev"
+        },
+        "other_tags_hidden": 1,
+        "state": "sandbox, expired",
+        "observation": "ExpiresOn 2026-01-01 has passed.",
+        "evidence": [
+          "Tagged Lifecycle=sandbox with ExpiresOn 2026-01-01, which is in the past.",
+          "Not marked Keep=true."
+        ],
+        "potential_monthly_cost": 0.0,
+        "estimated_monthly_savings": {
+          "amount": 0.0,
+          "kind": "estimate",
+          "basis": "SQS bills per request, so an idle queue costs effectively nothing; this is housekeeping, not a saving."
+        },
+        "confidence": "HIGH",
+        "confidence_reasons": [
+          "tags say sandbox and expired"
+        ],
+        "recommendation": {
+          "priority": "P3",
+          "finding": "An expired sandbox queue is still present.",
+          "recommended_action": "Ask Cost Janitor to clean it up. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+          "operational_risk": "LOW",
+          "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before deleting.",
+          "human_approval_required": true,
+          "currently_executable": true,
+          "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+        },
+        "cleanup_permitted": true
+      },
+      {
+        "id": "SQS_QUEUE:janitor-sbx-old-01",
+        "resource_id": "janitor-sbx-old-01",
+        "resource_type": "SQS_QUEUE",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "dines",
+          "Project": "cost-janitor",
+          "Environment": "dev"
+        },
+        "other_tags_hidden": 0,
+        "state": "sandbox, expired",
+        "observation": "ExpiresOn 2026-01-01 has passed.",
+        "evidence": [
+          "Tagged Lifecycle=sandbox with ExpiresOn 2026-01-01, which is in the past.",
+          "Not marked Keep=true."
+        ],
+        "potential_monthly_cost": 0.0,
+        "estimated_monthly_savings": {
+          "amount": 0.0,
+          "kind": "estimate",
+          "basis": "SQS bills per request, so an idle queue costs effectively nothing; this is housekeeping, not a saving."
+        },
+        "confidence": "HIGH",
+        "confidence_reasons": [
+          "tags say sandbox and expired"
+        ],
+        "recommendation": {
+          "priority": "P3",
+          "finding": "An expired sandbox queue is still present.",
+          "recommended_action": "Ask Cost Janitor to clean it up. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+          "operational_risk": "LOW",
+          "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before deleting.",
+          "human_approval_required": true,
+          "currently_executable": true,
+          "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+        },
+        "cleanup_permitted": true
+      },
+      {
+        "id": "SQS_QUEUE:janitor-sbx-old-02",
+        "resource_id": "janitor-sbx-old-02",
+        "resource_type": "SQS_QUEUE",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "dines",
+          "Project": "cost-janitor",
+          "Environment": "dev"
+        },
+        "other_tags_hidden": 0,
+        "state": "sandbox, expired",
+        "observation": "ExpiresOn 2026-01-01 has passed.",
+        "evidence": [
+          "Tagged Lifecycle=sandbox with ExpiresOn 2026-01-01, which is in the past.",
+          "Not marked Keep=true."
+        ],
+        "potential_monthly_cost": 0.0,
+        "estimated_monthly_savings": {
+          "amount": 0.0,
+          "kind": "estimate",
+          "basis": "SQS bills per request, so an idle queue costs effectively nothing; this is housekeeping, not a saving."
+        },
+        "confidence": "HIGH",
+        "confidence_reasons": [
+          "tags say sandbox and expired"
+        ],
+        "recommendation": {
+          "priority": "P3",
+          "finding": "An expired sandbox queue is still present.",
+          "recommended_action": "Ask Cost Janitor to clean it up. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+          "operational_risk": "LOW",
+          "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before deleting.",
+          "human_approval_required": true,
+          "currently_executable": true,
+          "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+        },
+        "cleanup_permitted": true
+      },
+      {
+        "id": "SQS_QUEUE:janitor-sbx-old-03",
+        "resource_id": "janitor-sbx-old-03",
+        "resource_type": "SQS_QUEUE",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "dines",
+          "Project": "cost-janitor",
+          "Environment": "dev"
+        },
+        "other_tags_hidden": 0,
+        "state": "sandbox, expired",
+        "observation": "ExpiresOn 2026-01-01 has passed.",
+        "evidence": [
+          "Tagged Lifecycle=sandbox with ExpiresOn 2026-01-01, which is in the past.",
+          "Not marked Keep=true."
+        ],
+        "potential_monthly_cost": 0.0,
+        "estimated_monthly_savings": {
+          "amount": 0.0,
+          "kind": "estimate",
+          "basis": "SQS bills per request, so an idle queue costs effectively nothing; this is housekeeping, not a saving."
+        },
+        "confidence": "HIGH",
+        "confidence_reasons": [
+          "tags say sandbox and expired"
+        ],
+        "recommendation": {
+          "priority": "P3",
+          "finding": "An expired sandbox queue is still present.",
+          "recommended_action": "Ask Cost Janitor to clean it up. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+          "operational_risk": "LOW",
+          "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before deleting.",
+          "human_approval_required": true,
+          "currently_executable": true,
+          "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+        },
+        "cleanup_permitted": true
+      },
+      {
+        "id": "SQS_QUEUE:janitor-sbx-old-04",
+        "resource_id": "janitor-sbx-old-04",
+        "resource_type": "SQS_QUEUE",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "dines",
+          "Project": "cost-janitor",
+          "Environment": "dev"
+        },
+        "other_tags_hidden": 0,
+        "state": "sandbox, expired",
+        "observation": "ExpiresOn 2026-01-01 has passed.",
+        "evidence": [
+          "Tagged Lifecycle=sandbox with ExpiresOn 2026-01-01, which is in the past.",
+          "Not marked Keep=true."
+        ],
+        "potential_monthly_cost": 0.0,
+        "estimated_monthly_savings": {
+          "amount": 0.0,
+          "kind": "estimate",
+          "basis": "SQS bills per request, so an idle queue costs effectively nothing; this is housekeeping, not a saving."
+        },
+        "confidence": "HIGH",
+        "confidence_reasons": [
+          "tags say sandbox and expired"
+        ],
+        "recommendation": {
+          "priority": "P3",
+          "finding": "An expired sandbox queue is still present.",
+          "recommended_action": "Ask Cost Janitor to clean it up. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+          "operational_risk": "LOW",
+          "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before deleting.",
+          "human_approval_required": true,
+          "currently_executable": true,
+          "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+        },
+        "cleanup_permitted": true
+      },
+      {
+        "id": "SQS_QUEUE:janitor-sbx-old-05",
+        "resource_id": "janitor-sbx-old-05",
+        "resource_type": "SQS_QUEUE",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "dines",
+          "Project": "cost-janitor",
+          "Environment": "dev"
+        },
+        "other_tags_hidden": 0,
+        "state": "sandbox, expired",
+        "observation": "ExpiresOn 2026-01-01 has passed.",
+        "evidence": [
+          "Tagged Lifecycle=sandbox with ExpiresOn 2026-01-01, which is in the past.",
+          "Not marked Keep=true."
+        ],
+        "potential_monthly_cost": 0.0,
+        "estimated_monthly_savings": {
+          "amount": 0.0,
+          "kind": "estimate",
+          "basis": "SQS bills per request, so an idle queue costs effectively nothing; this is housekeeping, not a saving."
+        },
+        "confidence": "HIGH",
+        "confidence_reasons": [
+          "tags say sandbox and expired"
+        ],
+        "recommendation": {
+          "priority": "P3",
+          "finding": "An expired sandbox queue is still present.",
+          "recommended_action": "Ask Cost Janitor to clean it up. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+          "operational_risk": "LOW",
+          "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before deleting.",
+          "human_approval_required": true,
+          "currently_executable": true,
+          "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+        },
+        "cleanup_permitted": true
+      },
+      {
+        "id": "SQS_QUEUE:janitor-sbx-old-06",
+        "resource_id": "janitor-sbx-old-06",
+        "resource_type": "SQS_QUEUE",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "dines",
+          "Project": "cost-janitor",
+          "Environment": "dev"
+        },
+        "other_tags_hidden": 0,
+        "state": "sandbox, expired",
+        "observation": "ExpiresOn 2026-01-01 has passed.",
+        "evidence": [
+          "Tagged Lifecycle=sandbox with ExpiresOn 2026-01-01, which is in the past.",
+          "Not marked Keep=true."
+        ],
+        "potential_monthly_cost": 0.0,
+        "estimated_monthly_savings": {
+          "amount": 0.0,
+          "kind": "estimate",
+          "basis": "SQS bills per request, so an idle queue costs effectively nothing; this is housekeeping, not a saving."
+        },
+        "confidence": "HIGH",
+        "confidence_reasons": [
+          "tags say sandbox and expired"
+        ],
+        "recommendation": {
+          "priority": "P3",
+          "finding": "An expired sandbox queue is still present.",
+          "recommended_action": "Ask Cost Janitor to clean it up. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+          "operational_risk": "LOW",
+          "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before deleting.",
+          "human_approval_required": true,
+          "currently_executable": true,
+          "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+        },
+        "cleanup_permitted": true
+      },
+      {
+        "id": "SQS_QUEUE:janitor-sbx-old-07",
+        "resource_id": "janitor-sbx-old-07",
+        "resource_type": "SQS_QUEUE",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "dines",
+          "Project": "cost-janitor",
+          "Environment": "dev"
+        },
+        "other_tags_hidden": 0,
+        "state": "sandbox, expired",
+        "observation": "ExpiresOn 2026-01-01 has passed.",
+        "evidence": [
+          "Tagged Lifecycle=sandbox with ExpiresOn 2026-01-01, which is in the past.",
+          "Not marked Keep=true."
+        ],
+        "potential_monthly_cost": 0.0,
+        "estimated_monthly_savings": {
+          "amount": 0.0,
+          "kind": "estimate",
+          "basis": "SQS bills per request, so an idle queue costs effectively nothing; this is housekeeping, not a saving."
+        },
+        "confidence": "HIGH",
+        "confidence_reasons": [
+          "tags say sandbox and expired"
+        ],
+        "recommendation": {
+          "priority": "P3",
+          "finding": "An expired sandbox queue is still present.",
+          "recommended_action": "Ask Cost Janitor to clean it up. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+          "operational_risk": "LOW",
+          "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before deleting.",
+          "human_approval_required": true,
+          "currently_executable": true,
+          "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+        },
+        "cleanup_permitted": true
+      },
+      {
+        "id": "SQS_QUEUE:janitor-sbx-old-08",
+        "resource_id": "janitor-sbx-old-08",
+        "resource_type": "SQS_QUEUE",
+        "account": "111122223333",
+        "region": "us-east-1",
+        "ownership_tags": {
+          "Owner": "dines",
+          "Project": "cost-janitor",
+          "Environment": "dev"
+        },
+        "other_tags_hidden": 0,
+        "state": "sandbox, expired",
+        "observation": "ExpiresOn 2026-01-01 has passed.",
+        "evidence": [
+          "Tagged Lifecycle=sandbox with ExpiresOn 2026-01-01, which is in the past.",
+          "Not marked Keep=true."
+        ],
+        "potential_monthly_cost": 0.0,
+        "estimated_monthly_savings": {
+          "amount": 0.0,
+          "kind": "estimate",
+          "basis": "SQS bills per request, so an idle queue costs effectively nothing; this is housekeeping, not a saving."
+        },
+        "confidence": "HIGH",
+        "confidence_reasons": [
+          "tags say sandbox and expired"
+        ],
+        "recommendation": {
+          "priority": "P3",
+          "finding": "An expired sandbox queue is still present.",
+          "recommended_action": "Ask Cost Janitor to clean it up. The cleanup workflow re-checks the tags, enforces the daily quota and needs a human beyond it.",
+          "operational_risk": "LOW",
+          "risk_reason": "Only sandbox queues past their own expiry date are eligible, and tags are re-read immediately before deleting.",
+          "human_approval_required": true,
+          "currently_executable": true,
+          "execution_path": "yes, through the governed cleanup workflow: plan_deletion, then delete_queue (daily quota; human approval beyond it)."
+        },
+        "cleanup_permitted": true
+      }
+    ],
+    "truncated": false,
+    "total_estimated_monthly_savings": 0.0,
+    "savings_unknown_count": 0,
+    "total_savings_note": "A sum of estimates and upper bounds. It is not a promise: items may overlap with discounts, and several are only possible if the owner agrees.",
+    "coverage": {
+      "inspected": {
+        "ELASTIC_IPS": 0,
+        "EBS_VOLUMES": 0,
+        "EBS_SNAPSHOTS": 0,
+        "EC2_INSTANCES": 0,
+        "SQS_QUEUES": 15
+      },
+      "skipped": [],
+      "skipped_total": 0,
+      "errors": [],
+      "not_checked": [
+        "NAT gateways, load balancers, RDS, ElastiCache, OpenSearch, Lambda, S3, DynamoDB and other services are not inspected by this version",
+        "Savings Plans and Reserved Instance coverage is not considered, so EC2 estimates use on-demand list prices",
+        "Regions outside us-east-1 and other accounts are never inspected"
+      ]
+    }
+  }
+}

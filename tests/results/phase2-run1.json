@@ -1,0 +1,143 @@
+{
+  "run": "c22455",
+  "results": [
+    {
+      "id": "P1",
+      "title": "Sequential plan then delete: reserve at plan time, consume at delete, full audit trail",
+      "pass": true,
+      "evidence": {
+        "plan": "auto_approved",
+        "state_after_plan": "RESERVED",
+        "quota_after_plan": [
+          1,
+          0
+        ],
+        "delete": "DELETED",
+        "quota_after_delete": [
+          1,
+          1
+        ],
+        "audit_trail": [
+          "RESERVED",
+          "DELETING",
+          "DELETED"
+        ]
+      }
+    },
+    {
+      "id": "P2",
+      "title": "10 concurrent plans, quota 3 with 1 used: exactly 2 reserved, 8 wait for a human, counter never exceeds the quota",
+      "pass": true,
+      "evidence": {
+        "statuses": {
+          "auto_approved": 2,
+          "needs_human": 8
+        },
+        "quota": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "P3",
+      "title": "8 concurrent delete_queue calls for one plan: one SQS delete, consumed counted once",
+      "pass": true,
+      "evidence": {
+        "sqs_delete_calls": 1,
+        "response_codes": [
+          "DELETED",
+          "PLAN_ALREADY_CLAIMED",
+          "PLAN_ALREADY_CLAIMED",
+          "PLAN_ALREADY_CLAIMED",
+          "PLAN_ALREADY_CLAIMED",
+          "PLAN_ALREADY_CLAIMED",
+          "PLAN_ALREADY_CLAIMED",
+          "PLAN_ALREADY_CLAIMED"
+        ],
+        "quota": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "id": "P3b",
+      "title": "Replaying delete_queue on a finished plan is idempotent",
+      "pass": true,
+      "evidence": {
+        "deleted": true,
+        "queue_name": "janitor-test-c22455-01",
+        "code": "ALREADY_DELETED"
+      }
+    },
+    {
+      "id": "P4",
+      "title": "Expired reservation is reclaimed (slot reusable), expired plan cannot be used, queue intact",
+      "pass": true,
+      "evidence": {
+        "new_plan": "auto_approved",
+        "expired_plan_use": "PLAN_MISSING_OR_EXPIRED",
+        "expired_plan_state": "EXPIRED",
+        "quota": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "id": "P5",
+      "title": "Tags changed after planning: delete refused, slot released, queue intact",
+      "pass": true,
+      "evidence": {
+        "delete": "REFUSED_NOT_SANDBOX",
+        "state": "RELEASED",
+        "quota": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "P6",
+      "title": "Delete succeeded but the response timed out: outcome unknown, then recovered as DELETED, consumed once, no second delete",
+      "pass": true,
+      "evidence": {
+        "first": "DELETE_OUTCOME_UNKNOWN",
+        "state": "DELETING",
+        "immediate_retry": "DELETE_IN_PROGRESS",
+        "after_stale": "DELETED",
+        "extra_deletes": 0,
+        "quota": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "P7",
+      "title": "Timeout before the delete happened: retry takes over the stale claim and deletes exactly once",
+      "pass": true,
+      "evidence": {
+        "first": "DELETE_OUTCOME_UNKNOWN",
+        "retry": "DELETED",
+        "deletes_on_retry": 1,
+        "quota": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "P8",
+      "title": "Plan awaiting a human: not deletable, forged id rejected; after a human approval it deletes and uses no quota slot",
+      "pass": true,
+      "evidence": {
+        "before_approval": "PLAN_NOT_APPROVED:needs_human",
+        "forged_id": "PLAN_MISSING_OR_EXPIRED",
+        "after_approval": "DELETED",
+        "quota_unchanged": true
+      }
+    }
+  ]
+}

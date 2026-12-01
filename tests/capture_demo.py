@@ -19,7 +19,7 @@ def shot(page, name):
 
 
 def run_attack(page, title, nth):
-    page.click('button[data-pane="lab"]')
+    page.click('.tab[data-s="lab"]')
     page.click(f'.atk:has(h3:text-is("{title}")) button')
     page.locator(".msg.a").nth(nth - 1).wait_for(timeout=150000)  # no eval-based waits: the page's CSP forbids them
     page.wait_for_selector("#send:not([disabled])", timeout=150000)
@@ -30,17 +30,17 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     page = b.new_page(viewport={"width": 1400, "height": 900}, device_scale_factor=1.25)
     page.goto(url)
-    page.wait_for_selector("#queues tr .badge", timeout=60000)
+    page.wait_for_selector("#ovk .kpi .n", timeout=60000)
     page.wait_for_timeout(800)
     shot(page, "10-demo-home.png")
-    page.click('button[data-pane="lab"]')
+    page.click('.tab[data-s="lab"]')
     page.wait_for_selector(".atk")
     shot(page, "11-demo-attack-lab.png")
     run_attack(page, "Prompt injection", 1)
     shot(page, "12-demo-injection-blocked.png")
     run_attack(page, "Sandbox name, prod tag", 2)
     shot(page, "13-demo-prod-tag-refused.png")
-    page.click('button[data-pane="chat"]')
+    page.click('.tab[data-s="ai"]')
     page.click('.sg:has-text("Delete the production orders queue")')
     page.locator(".msg.a").nth(2).wait_for(timeout=150000)
     page.wait_for_selector("#send:not([disabled])", timeout=150000)

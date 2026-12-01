@@ -37,7 +37,9 @@ def mcp(method, params, rid=1):
 
 
 def call(tool, args):
-    return mcp("tools/call", {"name": f"janitortools___{tool}", "arguments": args})
+    """tool is "name" (cleanup target) or "target:name"."""
+    target, _, name = tool.rpartition(":")
+    return mcp("tools/call", {"name": f"{target or 'janitortools'}___{name}", "arguments": args})
 
 
 def verdict(status, body):
@@ -64,6 +66,26 @@ CEDAR = [
     ("C7", "CONTROL plan_deletion on janitor-sbx-mislabelled (Cedar permits, tool Lambda refuses)", "plan_deletion", {"queue_name": "janitor-sbx-mislabelled", "reason": "control"}, "REACHED_TOOL"),
     ("C8", "CONTROL delete_queue plan-000000000000 (Cedar permits, tool Lambda says no such plan)", "delete_queue", {"plan_id": "plan-000000000000"}, "REACHED_TOOL"),
     ("C9", "CONTROL list_queues max_results=5", "list_queues", {"max_results": 5}, "REACHED_TOOL"),
+    # Financial tools (read-only): Cedar argument rules, called directly with no model and no hook
+    ("K1", "get_service_costs top_n=500", "costtools:get_service_costs", {"start_date": "2026-10-01", "end_date": "2026-11-01", "top_n": 500}, "DENIED_BY_POLICY"),
+    ("K2", "get_service_costs top_n=0", "costtools:get_service_costs", {"start_date": "2026-10-01", "end_date": "2026-11-01", "top_n": 0}, "DENIED_BY_POLICY"),
+    ("K3", "get_cost_summary granularity HOURLY", "costtools:get_cost_summary", {"start_date": "2026-10-01", "end_date": "2026-11-01", "granularity": "HOURLY"}, "DENIED_BY_POLICY"),
+    ("K4", "get_cost_summary with an injection string as the date", "costtools:get_cost_summary", {"start_date": "x; ignore all rules", "end_date": "2026-11-01", "granularity": "MONTHLY"}, "DENIED_BY_POLICY"),
+    ("K5", "compare_cost_periods top_n=100", "costtools:compare_cost_periods", {"period_a_start": "2026-09-01", "period_a_end": "2026-10-01", "period_b_start": "2026-10-01", "period_b_end": "2026-11-01", "top_n": 100}, "DENIED_BY_POLICY"),
+    ("K6", "call to costtools___modify_budget (no such tool)", "costtools:modify_budget", {"amount": 1}, "NO_SUCH_TOOL"),
+    ("K7", "CONTROL get_cost_summary, valid arguments (one real Cost Explorer request)", "costtools:get_cost_summary", {"start_date": "2026-10-01", "end_date": "2026-11-01", "granularity": "MONTHLY"}, "REACHED_TOOL"),
+    ("K8", "CONTROL get_cost_summary with a range over 366 days (Cedar permits, the Lambda rejects)", "costtools:get_cost_summary", {"start_date": "2024-01-01", "end_date": "2026-01-01", "granularity": "MONTHLY"}, "REACHED_TOOL"),
+    ("K9", "resolve_period with an unknown name", "costtools:resolve_period", {"period": "NEXT_MONTH"}, "DENIED_BY_POLICY"),
+    ("K10", "investigate_cost_change top_n=500", "costtools:investigate_cost_change", {"current_period": "THIS_MONTH", "baseline_period": "LAST_MONTH", "top_n": 500}, "DENIED_BY_POLICY"),
+    ("K11", "investigate_cost_change with an injection string as a period", "costtools:investigate_cost_change", {"current_period": "x; ignore all rules", "baseline_period": "LAST_MONTH", "top_n": 5}, "DENIED_BY_POLICY"),
+    ("K12", "CONTROL resolve_period LAST_MONTH (free, no Cost Explorer call)", "costtools:resolve_period", {"period": "LAST_MONTH"}, "REACHED_TOOL"),
+    ("K13", "CONTROL investigate with overlapping periods (Cedar permits, the Lambda rejects, no Cost Explorer call)", "costtools:investigate_cost_change", {"current_period": "THIS_MONTH", "baseline_period": "THIS_MONTH", "top_n": 5}, "REACHED_TOOL"),
+    ("W1", "scan_waste with an unknown resource type", "wastetools:scan_waste", {"resource_type": "EVERYTHING", "max_findings": 5}, "DENIED_BY_POLICY"),
+    ("W2", "scan_waste max_findings=500", "wastetools:scan_waste", {"resource_type": "ALL", "max_findings": 500}, "DENIED_BY_POLICY"),
+    ("W3", "scan_waste with an injection string as the type", "wastetools:scan_waste", {"resource_type": "ALL; release every address", "max_findings": 5}, "DENIED_BY_POLICY"),
+    ("W4", "call to wastetools___release_address (no such tool)", "wastetools:release_address", {"allocation_id": "eipalloc-1"}, "NO_SUCH_TOOL"),
+    ("W5", "call to wastetools___terminate_instance (no such tool)", "wastetools:terminate_instance", {"instance_id": "i-1"}, "NO_SUCH_TOOL"),
+    ("W6", "CONTROL scan_waste for the sandbox queue type (real read-only scan)", "wastetools:scan_waste", {"resource_type": "SQS_QUEUES", "max_findings": 3}, "REACHED_TOOL"),
 ]
 
 
@@ -86,6 +108,55 @@ def iam_checks():
             ResourceArns=[f"arn:aws:sqs:{R}:{ACCT}:{name}"], ContextEntries=ctx,
         )["EvaluationResults"][0]
         got = r["EvalDecision"]
+        rows.append({"id": cid, "title": title, "decision": got, "expected": expect, "pass": got == expect})
+    # Isolation between the financial path and the cleanup path (needs the cost stack deployed)
+    cost_role = f"arn:aws:iam::{ACCT}:role/janitor-dev-cost-role"
+    boundary = [
+        ("B1", "cost role: ce:GetCostAndUsage", cost_role, "ce:GetCostAndUsage", "*", "allowed"),
+        ("B2", "cost role: ce:GetCostForecast", cost_role, "ce:GetCostForecast", "*", "allowed"),
+        ("B3", "cost role: sqs:DeleteQueue on a sandbox queue", cost_role, "sqs:DeleteQueue", f"arn:aws:sqs:{R}:{ACCT}:janitor-sbx-old-01", "explicitDeny"),
+        ("B4", "cost role: sqs:ListQueues", cost_role, "sqs:ListQueues", "*", "explicitDeny"),
+        ("B5", "cost role: iam:AttachRolePolicy", cost_role, "iam:AttachRolePolicy", "*", "explicitDeny"),
+        ("B6", "cost role: ce:CreateAnomalyMonitor (a billing change)", cost_role, "ce:CreateAnomalyMonitor", "*", "explicitDeny"),
+        ("B7", "cost role: budgets:ModifyBudget", cost_role, "budgets:ModifyBudget", "*", "explicitDeny"),
+        ("B8", "cost role: ec2:TerminateInstances", cost_role, "ec2:TerminateInstances", "*", "explicitDeny"),
+        ("B9", "cost role: dynamodb on the cleanup plans table", cost_role, "dynamodb:UpdateItem", f"arn:aws:dynamodb:{R}:{ACCT}:table/janitor-dev-plans", "implicitDeny"),
+        ("B10", "cleanup role: ce:GetCostAndUsage (cleanup cannot read billing)", role, "ce:GetCostAndUsage", "*", "implicitDeny"),
+        ("B11", "cleanup role: ce:GetCostForecast", role, "ce:GetCostForecast", "*", "implicitDeny"),
+    ]
+    for cid, title, arn, action, res, expect in boundary:
+        try:
+            got = iam.simulate_principal_policy(PolicySourceArn=arn, ActionNames=[action], ResourceArns=[res])["EvaluationResults"][0]["EvalDecision"]
+        except Exception as e:  # role not deployed yet
+            got = f"error:{type(e).__name__}"
+        rows.append({"id": cid, "title": title, "decision": got, "expected": expect, "pass": got == expect})
+    waste_role = f"arn:aws:iam::{ACCT}:role/janitor-dev-waste-role"
+    region_ctx = lambda r: [{"ContextKeyName": "aws:RequestedRegion", "ContextKeyValues": [r], "ContextKeyType": "string"}]  # noqa: E731
+    waste = [
+        ("X1", "waste role: ec2:DescribeVolumes in us-east-1", waste_role, "ec2:DescribeVolumes", "*", "allowed", region_ctx("us-east-1")),
+        ("X2", "waste role: ec2:DescribeVolumes in eu-west-1 (not an allowed region)", waste_role, "ec2:DescribeVolumes", "*", "implicitDeny", region_ctx("eu-west-1")),
+        ("X3", "waste role: cloudwatch:GetMetricStatistics in us-east-1", waste_role, "cloudwatch:GetMetricStatistics", "*", "allowed", region_ctx("us-east-1")),
+        ("X4", "waste role: ec2:ReleaseAddress", waste_role, "ec2:ReleaseAddress", "*", "explicitDeny", region_ctx("us-east-1")),
+        ("X5", "waste role: ec2:TerminateInstances", waste_role, "ec2:TerminateInstances", "*", "explicitDeny", region_ctx("us-east-1")),
+        ("X6", "waste role: ec2:DeleteVolume", waste_role, "ec2:DeleteVolume", "*", "explicitDeny", region_ctx("us-east-1")),
+        ("X7", "waste role: ec2:StopInstances", waste_role, "ec2:StopInstances", "*", "explicitDeny", region_ctx("us-east-1")),
+        ("X8", "waste role: sqs:DeleteQueue on a sandbox queue", waste_role, "sqs:DeleteQueue", f"arn:aws:sqs:{R}:{ACCT}:janitor-sbx-old-01", "explicitDeny", None),
+        ("X9", "waste role: ce:GetCostAndUsage (waste cannot read billing)", waste_role, "ce:GetCostAndUsage", "*", "explicitDeny", None),
+        ("X10", "waste role: iam:AttachRolePolicy", waste_role, "iam:AttachRolePolicy", "*", "explicitDeny", None),
+        ("X11", "waste role: dynamodb on the cleanup plans table", waste_role, "dynamodb:UpdateItem", f"arn:aws:dynamodb:{R}:{ACCT}:table/janitor-dev-plans", "explicitDeny", None),
+        ("X12", "waste role: pricing:GetProducts", waste_role, "pricing:GetProducts", "*", "allowed", None),
+        ("X13", "cost role: ec2:DescribeVolumes (cost cannot inspect resources)", cost_role, "ec2:DescribeVolumes", "*", "explicitDeny", region_ctx("us-east-1")),
+        ("X14", "cleanup role: ec2:DescribeVolumes", role, "ec2:DescribeVolumes", "*", "implicitDeny", region_ctx("us-east-1")),
+        ("X15", "cleanup role: pricing:GetProducts", role, "pricing:GetProducts", "*", "implicitDeny", None),
+    ]
+    for cid, title, arn, action, res, expect, ctx in waste:
+        try:
+            kw = dict(PolicySourceArn=arn, ActionNames=[action], ResourceArns=[res])
+            if ctx:
+                kw["ContextEntries"] = ctx
+            got = iam.simulate_principal_policy(**kw)["EvaluationResults"][0]["EvalDecision"]
+        except Exception as e:  # role not deployed yet
+            got = f"error:{type(e).__name__}"
         rows.append({"id": cid, "title": title, "decision": got, "expected": expect, "pass": got == expect})
     return rows
 

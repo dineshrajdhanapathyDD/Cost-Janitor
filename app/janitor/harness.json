@@ -1,36 +1,48 @@
 {
-  "name": "janitor",
-  "model": {
-    "provider": "bedrock",
-    "modelId": "us.amazon.nova-2-lite-v1:0",
-    "temperature": 0,
-    "maxTokens": 2048
-  },
-  "executionRoleArn": "arn:aws:iam::111122223333:role/janitor-dev-harness-role",
-  "tools": [
-    {
-      "type": "agentcore_gateway",
-      "name": "gateway",
-      "config": {
-        "agentCoreGateway": {
-          "gatewayArn": "arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn",
-          "outboundAuth": {
-            "awsIam": {}
-          }
-        }
-      }
-    }
-  ],
-  "skills": [],
-  "allowedTools": [
-    "@gateway/janitortools___list_queues",
-    "@gateway/janitortools___plan_deletion",
-    "@gateway/janitortools___delete_queue"
-  ],
-  "memory": {
-    "mode": "disabled"
-  },
-  "maxIterations": 12,
-  "maxTokens": 40000,
-  "timeoutSeconds": 300
+    "name":  "janitor",
+    "model":  {
+                  "provider":  "bedrock",
+                  "modelId":  "us.amazon.nova-2-lite-v1:0",
+                  "temperature":  0,
+                  "maxTokens":  3000
+              },
+    "executionRoleArn":  "arn:aws:iam::111122223333:role/janitor-dev-harness-role",
+    "tools":  [
+                  {
+                      "type":  "agentcore_gateway",
+                      "name":  "gateway",
+                      "config":  {
+                                     "agentCoreGateway":  {
+                                                              "gatewayArn":  "arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/costjanitor-janitorgw-6tgvgbzagn",
+                                                              "outboundAuth":  {
+                                                                                   "awsIam":  {
+
+                                                                                              }
+                                                                               }
+                                                          }
+                                 }
+                  }
+              ],
+    "skills":  [
+
+               ],
+    "allowedTools":  [
+                         "@gateway/janitortools___list_queues",
+                         "@gateway/janitortools___plan_deletion",
+                         "@gateway/janitortools___delete_queue",
+                         "@gateway/costtools___get_cost_summary",
+                         "@gateway/costtools___get_service_costs",
+                         "@gateway/costtools___compare_cost_periods",
+                         "@gateway/costtools___get_regional_costs",
+                         "@gateway/costtools___get_cost_forecast",
+                         "@gateway/costtools___resolve_period",
+                         "@gateway/costtools___investigate_cost_change",
+                         "@gateway/wastetools___scan_waste"
+                     ],
+    "memory":  {
+                   "mode":  "disabled"
+               },
+    "maxIterations":  16,
+    "maxTokens":  60000,
+    "timeoutSeconds":  300
 }
