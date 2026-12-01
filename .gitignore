@@ -20,3 +20,7 @@ infra/lambda/demo/vendor/
 
 captures-private/
 infra/local.settings.json
+docs/video/*.mp4
+docs/video/raw/
+docs/video/marks.json
+logs/

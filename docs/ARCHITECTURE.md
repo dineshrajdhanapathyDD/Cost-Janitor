@@ -2,6 +2,10 @@
 
 ## The whole system
 
+![Architecture with AWS icons](diagrams/cost-janitor-architecture.png)
+
+The same picture as an editable draw.io file with the AWS icon set: [diagrams/cost-janitor-architecture.drawio](diagrams/cost-janitor-architecture.drawio). The Mermaid version below renders on GitHub and shows the order of the checks.
+
 ```mermaid
 flowchart TD
     subgraph CLIENTS["Callers (IAM, SigV4)"]
@@ -107,4 +111,4 @@ is no token to leak because there is no deployed path to protect.
 | someone calls the gateway directly | L4, L5, L6 still apply (`layer_tests`, Part B of the stress test) |
 | nobody is watching | L10 alarms go to the alerts topic |
 
-What no layer can do: make the model write good prose. See the known gaps in [RULES.md](../RULES.md).
+What no layer can do: make the model write good prose. See the known gaps in [RULES.md](RULES.md).

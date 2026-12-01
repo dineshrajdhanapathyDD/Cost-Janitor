@@ -1,7 +1,7 @@
 # Cost Janitor: rule set (version 2.0)
 
-**Jobs.** The agent does two separate jobs in one AWS account (`111122223333` in this repository, a placeholder for the real id),
-in one region (`us-east-1`):
+**Job.** The agent does one job, keeping the costs of one AWS account under control (`111122223333` in this repository, a placeholder for the
+real id, in `us-east-1`). It does it in two parts that are kept separate on purpose:
 
 - **Job A, financial analysis (read-only).** Explain what the account spent and why, and find waste. It reads Cost Explorer,
   the EC2 describe APIs, CloudWatch metrics and the AWS Price List. It cannot change anything.

@@ -28,7 +28,7 @@ tests found that a prompt alone could not keep a small model from dropping a cav
 
 ## What you change
 
-1. **`RULES.md`**: write what the agent can access, must refuse and does at the edges. Everything else follows from it.
+1. **`docs/RULES.md`**: write what the agent can access, must refuse and does at the edges. Everything else follows from it.
 2. **Tool schema** (`agentcore/tools/*.json`) and **tool Lambda**: expose the smallest set of tools for the job.
 3. **Cedar policies** (`agentcore/policies/*.cedar`): turn each argument rule into a `permit` with a `when` condition
    and the "never" rules into a `forbid`.

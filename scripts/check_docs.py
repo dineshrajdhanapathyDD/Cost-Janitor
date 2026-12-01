@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-docs = ["README.md", "RULES.md"] + [os.path.join("docs", f) for f in os.listdir(os.path.join(root, "docs")) if f.endswith(".md")]
+docs = ["README.md"] + [os.path.join("docs", f) for f in os.listdir(os.path.join(root, "docs")) if f.endswith(".md")]
 bad = []
 tracked = set(subprocess.check_output(["git", "ls-files"], cwd=root).decode().split("\n"))
 for d in docs:

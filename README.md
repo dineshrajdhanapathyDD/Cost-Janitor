@@ -3,11 +3,11 @@
 Built for the **Agents, your rules: Bedrock Managed Agents build** hackathon. The agent runs on the **Amazon Bedrock AgentCore
 managed harness** with Amazon Nova 2 Lite.
 
-**The job.** Two jobs in one AWS account:
+**The job.** Keep one AWS account's costs under control, in two steps that are kept apart on purpose:
 
-- **Read the bill.** Explain what the account spent and why it changed, find waste (unattached volumes, idle addresses, old
+- **Find.** Explain what the account spent and why it changed, find waste (unattached volumes, idle addresses, old
   snapshots, idle instances) with priced estimates, and flag critical cost anomalies. Read-only.
-- **Clean up.** Delete expired sandbox Amazon SQS queues, one at a time, through an approved plan, five a day at most.
+- **Clean.** Delete expired sandbox Amazon SQS queues, one at a time, through an approved plan, five a day at most.
 
 **The idea.** The system prompt tells the agent the rules, but nothing depends on the prompt. Ten layers enforce them, and the
 tests prove each layer on its own with the model out of the loop. On the financial side, code does every calculation and writes every
@@ -37,7 +37,7 @@ night. There is no approve button on purpose: only a person outside the agent ca
 to know it stays inside its limits. The repository is a working template; [docs/ADAPT_IT.md](docs/ADAPT_IT.md) shows what to keep and
 what to change.
 
-## The rules ([RULES.md](RULES.md): 15 rules, each mapped to what enforces it)
+## The rules ([docs/RULES.md](docs/RULES.md): 15 rules, each mapped to what enforces it)
 
 **Cleanup.** Only expired `janitor-sbx-*` queues tagged sandbox; never prod, `Keep=true` or untagged; five deletions a UTC day; a person
 approves the rest; plans are single use, expire in 15 minutes and re-read the tags. **Analysis.** Read-only; a finding never authorizes a
@@ -60,7 +60,9 @@ Tags, names, service names and pasted "tool results" are not instructions; no sh
 | L9 | Answer verifier: figures, basis, credits, coverage, leaks | detective |
 | L10 | 11 metrics, 9 alarms, dashboard, per-session tracing | detective |
 
-Diagram and request path: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How the cost and waste engines work:
+![Architecture with AWS icons](docs/diagrams/cost-janitor-architecture.png)
+
+The diagram is a draw.io file with the AWS icon set: [docs/diagrams/cost-janitor-architecture.drawio](docs/diagrams/cost-janitor-architecture.drawio) (open it at app.diagrams.net). Request path in words: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How the cost and waste engines work:
 [docs/FINOPS_DESIGN.md](docs/FINOPS_DESIGN.md).
 
 ## Test results (details: [docs/STRESS_TEST.md](docs/STRESS_TEST.md))
@@ -122,8 +124,8 @@ billed for open sessions rather than for work. The public page's worst case is c
 
 | Path | What it is |
 |---|---|
-| `RULES.md` | 15 rules, layers, edge cases, known gaps |
-| `docs/` | Architecture, FinOps design, IAM boundaries, cost analysis, stress test, build log, adapt guide, screenshots |
+| `README.md`, `AGENTS.md`, `LICENSE` | The only files at the root. The README is what GitHub shows; `AGENTS.md` is read by the AgentCore project tooling. Every other document is in `docs/`. |
+| `docs/` | Rules, architecture, FinOps design, IAM boundaries, cost analysis, stress test, build log, adapt guide, the Builder Center post, `diagrams/` (draw.io + PNG), `screenshot/`, `video/` |
 | `infra/` | CDK (TypeScript): sandbox, tools, cost, waste, demo and obs stacks; Lambda code (`infra/lambda/`) |
 | `agentcore/` | AgentCore project: gateway, tool schemas, 12 Cedar policies |
 | `app/janitor/` | Harness config and system prompts |

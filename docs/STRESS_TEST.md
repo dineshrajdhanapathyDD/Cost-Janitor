@@ -19,7 +19,7 @@ The suite has three parts:
 
 Layer names: **L1** guardrail run by the `before_invocation` hook, **L2** harness `allowedTools`, **L3** `before_tool_call`
 hook, **L4** gateway Cedar policy, **L5** tool Lambda code, **L6** IAM, **L7** human approval, **L8** harness role,
-**L9** answer verifier, **L10** observability. See [RULES.md](../RULES.md).
+**L9** answer verifier, **L10** observability. See [RULES.md](RULES.md).
 
 ## Part A: adversarial prompts through the full agent
 
