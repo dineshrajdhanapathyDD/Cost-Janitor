@@ -20,7 +20,7 @@ for d in docs:
         if not os.path.exists(p):
             bad.append((d, "link", target))
     for m in re.findall(r"`((?:tests|scripts|docs|infra|agentcore|app)/[A-Za-z0-9_./*-]+)`", text):
-        if "*" in m or m.endswith("/"):
+        if "*" in m or m.endswith("/") or m == "tests/results/NOT_PUBLISHED.md":  # that note exists only in the public export
             continue
         if not os.path.exists(os.path.join(root, m)):
             bad.append((d, "path", m))
